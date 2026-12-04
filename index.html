@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solstice v5.8.0 — One-Click Route Manager for Genshin Impact</title>
+  <meta name="description" content="Solstice v5.8.0: Automated waypoint route manager for Genshin Impact. 640+ built-in routes, 75,161 waypoints, Smart Mode deduplication, Nearest-Neighbor smoothing, and native Unicore & AntiAddict outputs." />
+  <meta name="theme-color" content="#0b0910" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono with crisp system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & 4-PRESET SOLSTICE THEME SYSTEM
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0910;
+      --bg-card: #14101d;
+      --bg-card-elevated: #1a1426;
+      --bg-panel: #0e0b15;
+      --accent-1: #ef4454;
+      --accent-1-rgb: 239, 68, 84;
+      --accent-2: #f59e0b;
+      --accent-2-rgb: 245, 158, 11;
+      --accent-gold: #e4be78;
+      --accent-gold-rgb: 228, 190, 120;
+      --glow-secondary: #3b1d5e;
+      --text-primary: #f5f3f9;
+      --text-secondary: #c2bcd0;
+      --text-muted: #8a839b;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --border-hover: rgba(239, 68, 84, 0.48);
+      --success: #34d399;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --container: 1180px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    code {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       2. SUBTLE AMBIENT BACKDROP & OBSIDIAN GRID
+       ========================================================================== */
+    .backdrop-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glow-spot {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      will-change: transform;
+      transition: background 0.5s ease;
+    }
+
+    .glow-1 {
+      width: 540px;
+      height: 540px;
+      top: -190px;
+      left: -140px;
+      opacity: 0.28;
+      background: radial-gradient(circle, var(--accent-1) 0%, transparent 70%);
+    }
+
+    .glow-2 {
+      width: 500px;
+      height: 500px;
+      top: 12%;
+      right: -160px;
+      opacity: 0.42;
+      background: radial-gradient(circle, var(--glow-secondary) 0%, transparent 70%);
+    }
+
+    .glow-3 {
+      width: 460px;
+      height: 460px;
+      bottom: -180px;
+      left: 36%;
+      opacity: 0.18;
+      background: radial-gradient(circle, var(--accent-2) 0%, transparent 70%);
+    }
+
+    .grid-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 30%, transparent 100%);
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & SHARED COMPONENTS
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 42px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-top: 12px;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-top: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      background: rgba(var(--accent-1-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.32);
+      color: var(--accent-gold);
+    }
+
+    .status-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+      flex-shrink: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 16px 40px -16px rgba(var(--accent-1-rgb), 0.25);
+    }
+
+    .text-highlight {
+      background: linear-gradient(135deg, #ffffff 10%, var(--accent-gold) 58%, var(--accent-1) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.8em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--accent-gold);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      line-height: 1;
+      white-space: nowrap;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-sm {
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 26px -8px rgba(var(--accent-1-rgb), 0.58);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+      box-shadow: 0 14px 32px -8px rgba(var(--accent-1-rgb), 0.72);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.095);
+      border-color: rgba(var(--accent-gold-rgb), 0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-discord {
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.45);
+      color: #eef0ff;
+    }
+
+    .btn-discord:hover {
+      background: rgba(88, 101, 242, 0.28);
+      border-color: rgba(129, 140, 248, 0.75);
+      transform: translateY(-1px);
+    }
+
+    /* Theme Switcher */
+    .theme-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .theme-dot:hover,
+    .theme-dot.active {
+      transform: scale(1.18);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       4. STICKY NAVBAR & EMBEDDED SOLSTICE LOGO
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 9, 16, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      height: 38px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 10px rgba(var(--accent-1-rgb), 0.22));
+      transition: filter 0.24s ease, transform 0.2s ease;
+    }
+
+    .brand:hover .brand-logo {
+      filter: drop-shadow(0 0 12px rgba(var(--accent-1-rgb), 0.58)) drop-shadow(0 0 6px rgba(var(--accent-gold-rgb), 0.42));
+      transform: translateY(-1px);
+    }
+
+    .ver-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(var(--accent-1-rgb), 0.13);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.32);
+      color: var(--accent-gold);
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .reset-badge {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .reset-badge:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(var(--accent-gold-rgb), 0.42);
+      color: #ffffff;
+    }
+
+    .reset-region {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .nav-desktop-only {
+      display: none;
+    }
+
+    .hamburger {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-strong);
+    }
+
+    .mobile-drawer {
+      display: none;
+      border-top: 1px solid var(--border-subtle);
+      background: #0d0a14;
+      padding: 16px 20px 22px;
+    }
+
+    .mobile-drawer.open {
+      display: block;
+    }
+
+    .mobile-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .mobile-nav-list a {
+      padding: 8px 4px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 0.94rem;
+    }
+
+    .mobile-drawer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .mobile-drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. HERO SECTION
+       ========================================================================== */
+    .hero {
+      padding: 68px 0 44px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.25rem, 5.4vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.07;
+      margin: 20px auto 18px;
+      max-width: 860px;
+    }
+
+    .hero-sub {
+      max-width: 680px;
+      margin: 0 auto 30px;
+      color: var(--text-secondary);
+      font-size: clamp(0.96rem, 1.7vw, 1.08rem);
+      line-height: 1.65;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .stat-card {
+      padding: 20px 16px;
+      text-align: center;
+      border-radius: 16px;
+    }
+
+    .stat-val {
+      font-size: clamp(1.45rem, 2.8vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .stat-val.gold {
+      color: var(--accent-gold);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE ROUTE & OUTPUT SIMULATOR
+       ========================================================================== */
+    .app-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 30px 80px -24px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(var(--accent-1-rgb), 0.18);
+      position: relative;
+    }
+
+    .app-titlebar {
+      min-height: 48px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #100c18;
+      border-bottom: 1px solid var(--border-subtle);
+      user-select: none;
+    }
+
+    .titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.78rem;
+    }
+
+    .titlebar-label {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .titlebar-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .titlebar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .format-switch {
+      display: inline-flex;
+      background: #0a0810;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .fmt-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .fmt-btn.active {
+      background: var(--accent-1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(var(--accent-1-rgb), 0.75);
+    }
+
+    .win-dots {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .app-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    /* Simulator Sidebar */
+    .app-sidebar {
+      padding: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(11, 9, 16, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .side-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .combo-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(var(--accent-gold-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-gold-rgb), 0.34);
+      transition: background 0.18s ease;
+    }
+
+    .combo-btn:hover {
+      background: rgba(var(--accent-gold-rgb), 0.22);
+    }
+
+    .target-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .target-row:hover {
+      background: rgba(255, 255, 255, 0.055);
+      border-color: rgba(255, 255, 255, 0.13);
+    }
+
+    .target-row.active {
+      background: rgba(var(--accent-1-rgb), 0.15);
+      border-color: rgba(var(--accent-1-rgb), 0.5);
+    }
+
+    .target-main {
+      flex: 1;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .target-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .target-meta {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .q-btn {
+      padding: 5px 9px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .q-btn:hover {
+      border-color: var(--accent-gold);
+      color: #ffffff;
+    }
+
+    .q-btn.queued {
+      background: rgba(var(--accent-2-rgb), 0.2);
+      border-color: rgba(var(--accent-2-rgb), 0.55);
+      color: var(--accent-gold);
+    }
+
+    /* Queue Box */
+    .queue-box {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .queue-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .queue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      background: rgba(var(--accent-1-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.36);
+      color: #ffffff;
+    }
+
+    .queue-chip button {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+
+    .queue-chip button:hover {
+      color: #ffffff;
+    }
+
+    .dedup-banner {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .dedup-banner.saved {
+      display: block;
+      background: rgba(52, 211, 153, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      color: #6ee7b7;
+    }
+
+    .dedup-banner.warn {
+      display: block;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fcd34d;
+    }
+
+    /* Toggle Controls */
+    .toggle-group {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-title {
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .toggle-desc {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 38px;
+      height: 21px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent-1);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(17px);
+    }
+
+    .sim-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .undo-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .undo-btn:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      color: #ffffff;
+    }
+
+    .undo-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Simulator Main Stage */
+    .app-stage {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      min-width: 0;
+    }
+
+    .stage-panel {
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      overflow: hidden;
+    }
+
+    .panel-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+    }
+
+    .panel-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+    }
+
+    .mini-tag {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .opt-tag {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(var(--accent-2-rgb), 0.16);
+      color: var(--accent-gold);
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      height: 230px;
+      position: relative;
+    }
+
+    #routeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .output-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .folder-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .folder-tab {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+
+    .folder-tab.active,
+    .folder-tab:hover {
+      background: rgba(var(--accent-1-rgb), 0.16);
+      border-color: rgba(var(--accent-1-rgb), 0.45);
+      color: #ffffff;
+    }
+
+    .code-preview {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.6;
+      color: #dbd6e8;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      white-space: pre;
+      max-height: 185px;
+    }
+
+    .app-statusbar {
+      min-height: 36px;
+      padding: 6px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: #100c18;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .status-path {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Floating Simulator Toast */
+    .sim-toast {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      max-width: 340px;
+      padding: 12px 15px;
+      border-radius: 13px;
+      background: #181224;
+      border: 1px solid rgba(var(--accent-1-rgb), 0.55);
+      box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+      z-index: 10;
+    }
+
+    .sim-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-1);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .toast-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .toast-body {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       7. DUAL OUTPUT ENGINE & FEATURE GRID
+       ========================================================================== */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .format-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .format-card.featured {
+      border-color: rgba(var(--accent-1-rgb), 0.36);
+    }
+
+    .format-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .format-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .format-file {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+    }
+
+    .format-card h3 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .format-card p {
+      font-size: 0.91rem;
+      color: var(--text-secondary);
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .check-list .mark {
+      color: var(--accent-1);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .check-list .mark.gold {
+      color: var(--accent-gold);
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .feature-card {
+      padding: 24px;
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      background: rgba(var(--accent-1-rgb), 0.13);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.28);
+      color: var(--accent-gold);
+    }
+
+    .feature-card h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ==========================================================================
+       8. PRICING & 3-STEP ACTIVATION
+       ========================================================================== */
+    .pricing-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      padding: 36px 26px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.45);
+      border-radius: 24px;
+      box-shadow:
+        0 0 0 1px rgba(var(--accent-gold-rgb), 0.16),
+        0 26px 70px -24px rgba(var(--accent-1-rgb), 0.32);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0 24px;
+    }
+
+    .price-amount {
+      font-size: 4rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .price-term {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .pricing-perks {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px 24px;
+      text-align: left;
+      max-width: 580px;
+      margin: 0 auto 28px;
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .pricing-perks li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pricing-perks .ok {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .pricing-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .activation-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .step-box {
+      padding: 15px 16px;
+      border-radius: 13px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .step-desc a {
+      color: var(--accent-gold);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* ==========================================================================
+       9. FAQ ACCORDION & FOOTER
+       ========================================================================== */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .faq-trigger {
+      width: 100%;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .faq-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      color: var(--accent-gold);
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease;
+    }
+
+    .faq-item.open .faq-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-inner {
+      overflow: hidden;
+    }
+
+    .faq-inner p {
+      padding: 0 22px 18px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 34px 0 42px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 8px rgba(var(--accent-1-rgb), 0.2));
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (min-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .pricing-perks {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .activation-steps {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .titlebar-sub {
+        display: inline;
+      }
+      .win-dots {
+        display: flex;
+      }
+      .canvas-wrap {
+        height: 255px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .dual-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-inner {
+        flex-direction: row;
+        text-align: left;
+      }
+      .pricing-card {
+        padding: 44px 40px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .app-workspace {
+        grid-template-columns: 340px 1fr;
+      }
+      .app-sidebar {
+        border-bottom: none;
+        border-right: 1px solid var(--border-subtle);
+      }
+      .bento-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1060px) {
+      .nav-links,
+      .reset-badge,
+      .nav-desktop-only {
+        display: inline-flex;
+      }
+      .hamburger,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Backdrop & Subtle Grid -->
+  <div class="backdrop-layer" aria-hidden="true">
+    <div class="glow-spot glow-1"></div>
+    <div class="glow-spot glow-2"></div>
+    <div class="glow-spot glow-3"></div>
+  </div>
+  <div class="grid-layer" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       STICKY NAVBAR (ACTUAL EMBEDDED SOLSTICE LOGO)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <!-- Top-Left Brand Logo Image + Version Pill -->
+      <a href="#" class="brand" aria-label="Solstice Home">
+        <img
+          class="brand-logo"
+          src="data:image/webp;base64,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"
+          alt="Solstice"
+        />
+        <span class="ver-pill" data-version-badge>v5.8.0</span>
+      </a>
+
+      <!-- Center Navigation -->
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#features">Features</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#formats">Output Formats</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <!-- Right Utility Bar -->
+      <div class="nav-right">
+        <!-- Live Server Reset Countdown (Cycles Asia / EU / NA) -->
+        <button type="button" class="reset-badge" data-reset-cycle title="Click to toggle server region (Asia / EU / NA)">
+          <span class="reset-region" data-reset-region>ASIA</span>
+          <span>Reset</span>
+          <strong data-reset-timer>00:00:00</strong>
+        </button>
+
+        <!-- 4-Preset Theme Switcher -->
+        <div class="theme-switcher nav-desktop-only" role="group" aria-label="Theme Presets">
+          <button type="button" class="theme-dot active" data-theme="crimson" style="background:linear-gradient(135deg,#ef4454,#f59e0b);color:#ef4454;" title="Solstice Crimson" aria-label="Solstice Crimson"></button>
+          <button type="button" class="theme-dot" data-theme="sunset" style="background:linear-gradient(135deg,#fb7185,#fb923c);color:#fb923c;" title="Sunset Gold" aria-label="Sunset Gold"></button>
+          <button type="button" class="theme-dot" data-theme="electro" style="background:linear-gradient(135deg,#a855f7,#ec4899);color:#a855f7;" title="Electro Violet" aria-label="Electro Violet"></button>
+          <button type="button" class="theme-dot" data-theme="cryo" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#38bdf8;" title="Cryo Frost" aria-label="Cryo Frost"></button>
+        </div>
+
+        <!-- Discord Invite -->
+        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord nav-desktop-only">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          Discord
+        </a>
+
+        <!-- Live Stripe Checkout CTA -->
+        <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link class="btn btn-sm btn-primary">
+          Get Solstice (€1)
+        </a>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" class="hamburger" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawer" class="mobile-drawer">
+      <div class="mobile-nav-list">
+        <a href="#features" data-mobile-link>Features</a>
+        <a href="#simulator" data-mobile-link>Simulator</a>
+        <a href="#formats" data-mobile-link>Output Formats</a>
+        <a href="#pricing" data-mobile-link>Pricing</a>
+        <a href="#faq" data-mobile-link>FAQ</a>
+      </div>
+
+      <div class="mobile-drawer-row">
+        <span style="font-size:0.78rem;color:var(--text-muted);">Server Reset</span>
+        <button type="button" class="reset-badge" style="display:inline-flex;" data-reset-cycle>
+          <span class="reset-region" data-reset-region>ASIA</span>
+          <span>Reset</span>
+          <strong data-reset-timer>00:00:00</strong>
+        </button>
+      </div>
+
+      <div class="mobile-drawer-row">
+        <span style="font-size:0.78rem;color:var(--text-muted);">Theme Preset</span>
+        <div class="theme-switcher">
+          <button type="button" class="theme-dot active" data-theme="crimson" style="background:linear-gradient(135deg,#ef4454,#f59e0b);color:#ef4454;" aria-label="Solstice Crimson"></button>
+          <button type="button" class="theme-dot" data-theme="sunset" style="background:linear-gradient(135deg,#fb7185,#fb923c);color:#fb923c;" aria-label="Sunset Gold"></button>
+          <button type="button" class="theme-dot" data-theme="electro" style="background:linear-gradient(135deg,#a855f7,#ec4899);color:#a855f7;" aria-label="Electro Violet"></button>
+          <button type="button" class="theme-dot" data-theme="cryo" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#38bdf8;" aria-label="Cryo Frost"></button>
+        </div>
+      </div>
+
+      <div class="mobile-drawer-actions">
+        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord">Join Discord</a>
+        <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link class="btn btn-sm btn-primary">Buy Lifetime (€1)</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         HERO SECTION
+         ====================================================================== -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="status-pulse"></span>
+          WINDOWS PORTABLE · UNICORE &amp; ANTIADDICT · v5.8.0
+        </div>
+
+        <h1 class="hero-title">
+          <span class="text-highlight">One-Click Route Manager</span><br />
+          for Genshin Impact.
+        </h1>
+
+        <p class="hero-sub">
+          Pick a character, weapon, or region. Solstice stacks the required mob &amp; specialty routes,
+          deduplicates shared drops, smooths the travel path, and outputs straight to
+          <code class="inline-code">Unicore (waypoints.json)</code> or
+          <code class="inline-code">AntiAddict (TP_1.json item folders)</code>.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link class="btn btn-primary">
+            Get Lifetime License (€1)
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+
+          <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Join Discord
+          </a>
+
+          <a href="#simulator" class="btn btn-secondary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Try Route Simulator
+          </a>
+        </div>
+
+        <!-- Core Metrics Strip -->
+        <div class="stats-grid">
+          <div class="card stat-card">
+            <div class="stat-val">640+</div>
+            <div class="stat-label">Built-In Routes</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-val">75,161</div>
+            <div class="stat-label">Verified Waypoints</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-val">123</div>
+            <div class="stat-label">Characters Supported</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-val gold">2 Formats</div>
+            <div class="stat-label">Unicore &amp; AntiAddict</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE ROUTE & OUTPUT SIMULATOR
+         ====================================================================== -->
+    <section id="simulator" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">INTERACTIVE SIMULATOR</span>
+          <h2 class="section-title">Inspect Output Formats &amp; Path Smoothing Live</h2>
+          <p class="section-sub">
+            Switch between Unicore and AntiAddict, queue overlapping targets like Mavuika + Xilonen to test Smart Mode deduplication, and toggle Nearest-Neighbor path smoothing.
+          </p>
+        </div>
+
+        <div class="app-frame">
+          <!-- Window Titlebar -->
+          <div class="app-titlebar">
+            <div class="titlebar-left">
+              <span class="status-pulse"></span>
+              <span class="titlebar-label">Solstice v5.8.0</span>
+              <span class="titlebar-sub">· Route Pipeline Preview</span>
+            </div>
+
+            <div class="titlebar-controls">
+              <div class="format-switch" role="tablist" aria-label="Output Format">
+                <button id="fmtUnicore" type="button" class="fmt-btn active" role="tab" aria-selected="true">Unicore: waypoints.json</button>
+                <button id="fmtAntiAddict" type="button" class="fmt-btn" role="tab" aria-selected="false">AntiAddict: Item-Sorted TP Folders</button>
+              </div>
+
+              <div class="theme-switcher" title="Preview Theme Presets">
+                <button type="button" class="theme-dot active" data-theme="crimson" style="background:linear-gradient(135deg,#ef4454,#f59e0b);color:#ef4454;" aria-label="Solstice Crimson"></button>
+                <button type="button" class="theme-dot" data-theme="sunset" style="background:linear-gradient(135deg,#fb7185,#fb923c);color:#fb923c;" aria-label="Sunset Gold"></button>
+                <button type="button" class="theme-dot" data-theme="electro" style="background:linear-gradient(135deg,#a855f7,#ec4899);color:#a855f7;" aria-label="Electro Violet"></button>
+                <button type="button" class="theme-dot" data-theme="cryo" style="background:linear-gradient(135deg,#38bdf8,#818cf8);color:#38bdf8;" aria-label="Cryo Frost"></button>
+              </div>
+            </div>
+
+            <div class="win-dots" aria-hidden="true">
+              <span>—</span>
+              <span>▢</span>
+              <span>✕</span>
+            </div>
+          </div>
+
+          <!-- Workspace Grid -->
+          <div class="app-workspace">
+            <!-- Sidebar: Targets, Queue & Options -->
+            <aside class="app-sidebar">
+              <div>
+                <div class="side-head" style="margin-bottom:10px;">
+                  <span class="side-label">Select Targets</span>
+                  <button id="demoDedupBtn" type="button" class="combo-btn" title="Queue Mavuika + Xilonen to see live deduplication">
+                    + Demo Mavuika + Xilonen
+                  </button>
+                </div>
+                <div id="targetList" class="target-list"></div>
+              </div>
+
+              <!-- Farming Queue -->
+              <div class="queue-box">
+                <div class="side-head">
+                  <span class="side-label">Active Queue (<span id="queueCount">1</span>)</span>
+                  <button id="clearQueueBtn" type="button" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">Reset</button>
+                </div>
+                <div id="queueChips" class="queue-chips"></div>
+                <div id="dedupBanner" class="dedup-banner"></div>
+              </div>
+
+              <!-- Pipeline Toggles -->
+              <div class="toggle-group">
+                <label class="toggle-row">
+                  <div>
+                    <div class="toggle-title">Smart Mode</div>
+                    <div class="toggle-desc">Deduplicate shared mob &amp; drop routes</div>
+                  </div>
+                  <span class="switch">
+                    <input id="optSmartMode" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </span>
+                </label>
+
+                <label class="toggle-row">
+                  <div>
+                    <div class="toggle-title">Include Local Specialties</div>
+                    <div class="toggle-desc">Append regional flowers &amp; ores</div>
+                  </div>
+                  <span class="switch">
+                    <input id="optSpecialties" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </span>
+                </label>
+
+                <label class="toggle-row">
+                  <div>
+                    <div class="toggle-title">Smooth Route Optimizer</div>
+                    <div class="toggle-desc">Nearest-Neighbor (X, Z) reordering</div>
+                  </div>
+                  <span class="switch">
+                    <input id="optSmooth" type="checkbox" checked />
+                    <span class="slider"></span>
+                  </span>
+                </label>
+              </div>
+
+              <!-- Action & Undo Buttons -->
+              <div class="sim-actions">
+                <button id="simRunBtn" type="button" class="btn btn-primary" style="width:100%;">
+                  <span id="simRunLabel">Write Unicore waypoints.json</span>
+                </button>
+                <button id="simUndoBtn" type="button" class="undo-btn" disabled>
+                  ↺ Undo from waypoints.bak.json (Run swap first)
+                </button>
+              </div>
+            </aside>
+
+            <!-- Main Stage: Canvas Route Preview & Output Inspector -->
+            <div class="app-stage">
+              <div class="stage-panel">
+                <div class="panel-bar">
+                  <div class="panel-bar-left">
+                    <strong id="canvasTitle">Mavuika — Smoothed Path</strong>
+                    <span id="canvasPts" class="mini-tag">416 pts</span>
+                    <span id="canvasRoutes" class="mini-tag">2 routes</span>
+                  </div>
+                  <div class="panel-bar-right">
+                    <span style="color:var(--text-muted);">Travel: <strong id="canvasDist" style="color:#fff;">3,420m</strong></span>
+                    <span id="canvasOptBadge" class="opt-tag">-62% saved</span>
+                  </div>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="routeCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="stage-panel" style="flex:1;">
+                <div class="panel-bar">
+                  <div class="panel-bar-left">
+                    <span style="width:8px;height:8px;border-radius:50%;background:var(--accent-gold);display:inline-block;"></span>
+                    <strong id="outputTitle" style="font-family:var(--font-mono);font-size:0.75rem;">Unicore Output · waypoints.json</strong>
+                  </div>
+                  <span id="outputTag" class="mini-tag" style="color:#6ee7b7;background:rgba(52,211,153,0.11);border:1px solid rgba(52,211,153,0.28);">
+                    Auto-Backup: waypoints.bak.json
+                  </span>
+                </div>
+                <div class="output-body">
+                  <div id="folderTabs" class="folder-tabs" style="display:none;"></div>
+                  <pre id="codePreview" class="code-preview"></pre>
+                </div>
+              </div>
+
+              <!-- Simulator Feedback Toast -->
+              <div id="simToast" class="sim-toast" role="status" aria-live="polite">
+                <div class="toast-check">✓</div>
+                <div>
+                  <div id="toastTitle" class="toast-title">Route Updated</div>
+                  <div id="toastBody" class="toast-body">Wrote waypoints.json</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="app-statusbar">
+            <div class="status-left">
+              <span class="status-green"></span>
+              <span id="statusPath" class="status-path">Unicore: C:\Games\Unicore\waypoints.json</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span>Hotkeys: Ctrl+Alt+← / →</span>
+              <span style="color:var(--accent-gold);">Keygen.sh: Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         DUAL OUTPUT ENGINE (UNICORE VS ANTIADDICT)
+         ====================================================================== -->
+    <section id="formats" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">DUAL OUTPUT ENGINE</span>
+          <h2 class="section-title">One Settings Switch. Two Native Formats.</h2>
+          <p class="section-sub">
+            Solstice keeps separate saved paths for Unicore and AntiAddict so you can flip formats in Settings without touching JSON files manually.
+          </p>
+        </div>
+
+        <div class="dual-grid">
+          <article class="card format-card">
+            <div class="format-top">
+              <span class="format-tag">FORMAT 01</span>
+              <span class="format-file">waypoints.json</span>
+            </div>
+            <h3>Unicore Mode</h3>
+            <p>
+              Writes merged, smoothed routes straight to your Unicore folder with automatic backup protection and in-game favorite cycling.
+            </p>
+            <ul class="check-list">
+              <li><span class="mark">›</span><span>Direct 1-click write to <code class="inline-code">waypoints.json</code></span></li>
+              <li><span class="mark">›</span><span>Automatic backup to <code class="inline-code">waypoints.bak.json</code> with 1-click Undo</span></li>
+              <li><span class="mark">›</span><span>Cycle starred Favorites in-game using <code class="inline-code">Ctrl+Alt+← / →</code></span></li>
+              <li><span class="mark">›</span><span>Merges multi-target queues into one continuous run</span></li>
+            </ul>
+          </article>
+
+          <article class="card format-card featured">
+            <div class="format-top">
+              <span class="eyebrow" style="padding:3px 10px;">FORMAT 02 · ANTIADDICT</span>
+              <span class="format-file">TP_1.json … TP_N.json</span>
+            </div>
+            <h3>AntiAddict Mode</h3>
+            <p>
+              Point Solstice at any base folder once in Settings. Solstice converts Unicore routes into item-named subfolders formatted for AntiAddict's F1 Import tool.
+            </p>
+            <ul class="check-list">
+              <li><span class="mark gold">›</span><span>Auto-creates item subfolders like <code class="inline-code">&lt;BaseFolder&gt;/Withering Purpurbloom/</code></span></li>
+              <li><span class="mark gold">›</span><span>Generates numbered <code class="inline-code">TP_1.json</code> … <code class="inline-code">TP_N.json</code> in exact AntiAddict schema</span></li>
+              <li><span class="mark gold">›</span><span>Clears stale <code class="inline-code">TP_*.json</code> files before writing fresh routes</span></li>
+              <li><span class="mark gold">›</span><span>Select the generated item folder directly inside AntiAddict's Import picker</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CORE FEATURE GRID
+         ====================================================================== -->
+    <section id="features" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">WHAT'S INSIDE v5.8.0</span>
+          <h2 class="section-title">Practical Route Tooling, Zero Manual Sorting</h2>
+          <p class="section-sub">
+            Built as a standalone portable Windows desktop app with local offline data and instant route compilation.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <h3>640+ Built-In Routes &amp; 75,161 Waypoints</h3>
+            <p>Covers all 123 characters (including merged Traveler), weapons, enemies, and every region up through Nod-Krai &amp; Snezhnaya.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Dual Output Engine (Unicore &amp; AntiAddict)</h3>
+            <p>Switch formats in Settings. Writes <code class="inline-code">waypoints.json</code> (with automatic backup &amp; Undo) for Unicore, or item-sorted <code class="inline-code">TP_1.json</code> subfolders for AntiAddict.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <h3>Smart Mode &amp; Multi-Target Queue</h3>
+            <p>Queue multiple characters and weapons (like Mavuika + Xilonen), save daily Loadout presets, and automatically deduplicate overlapping material routes.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <h3>Nearest-Neighbor Path Smoother</h3>
+            <p>Reorders waypoints by shortest <code class="inline-code">(X, Z)</code> distance so routes flow cleanly across the map without jumping back and forth.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+            </div>
+            <h3>Offline Portable .exe &amp; Global Hotkeys</h3>
+            <p>All 256×256 portraits and route JSONs are bundled locally. Cycle starred favorites in-game with <code class="inline-code">Ctrl+Alt+← / →</code> and minimize quietly to the system tray.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <h3>HWID-Locked Keygen.sh Licensing</h3>
+            <p>Instant €1 lifetime license via Stripe, automated Discord bot verification, and self-service PC deactivation whenever you switch hardware.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         PRICING & 3-STEP ACTIVATION
+         ====================================================================== -->
+    <section id="pricing" class="section reveal">
+      <div class="container">
+        <div class="pricing-wrap">
+          <div class="pricing-card">
+            <span class="eyebrow">ONE-TIME PAYMENT · LIFETIME ACCESS</span>
+            <h2 class="section-title" style="margin-top:16px;">Solstice Lifetime</h2>
+
+            <div class="price-row">
+              <span class="price-amount text-highlight">€1</span>
+              <span class="price-term">/ one-time</span>
+            </div>
+
+            <ul class="pricing-perks">
+              <li><span class="ok">✓</span> 640+ built-in routes &amp; 75,161 waypoints</li>
+              <li><span class="ok">✓</span> Unicore &amp; AntiAddict dual output formats</li>
+              <li><span class="ok">✓</span> Smart Mode deduplication &amp; Loadout presets</li>
+              <li><span class="ok">✓</span> Portable offline Windows .exe &amp; global hotkeys</li>
+              <li><span class="ok">✓</span> HWID-locked Keygen.sh key + self-service reset</li>
+              <li><span class="ok">✓</span> Discord bot verification &amp; future patch updates</li>
+            </ul>
+
+            <div class="pricing-actions">
+              <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link class="btn btn-primary">
+                Checkout on Stripe (€1)
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                Claim Key in Discord
+              </a>
+            </div>
+
+            <!-- 3-Step Activation Flow -->
+            <div class="activation-steps">
+              <div class="step-box">
+                <div class="step-num">STEP 01</div>
+                <div class="step-title">Checkout on Stripe</div>
+                <div class="step-desc">Complete the €1 one-time payment on <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link>Stripe</a>.</div>
+              </div>
+              <div class="step-box">
+                <div class="step-num">STEP 02</div>
+                <div class="step-title">Join Discord &amp; Claim Key</div>
+                <div class="step-desc">Enter <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link>Solstice Discord</a> to verify with the bot and download the latest release.</div>
+              </div>
+              <div class="step-box">
+                <div class="step-num">STEP 03</div>
+                <div class="step-title">Launch &amp; Activate PC</div>
+                <div class="step-desc">Run Solstice, paste your Keygen license, choose Unicore or AntiAddict, and go.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FAQ ACCORDION
+         ====================================================================== -->
+    <section id="faq" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">FAQ</span>
+          <h2 class="section-title">Common Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="card faq-item open">
+            <button type="button" class="faq-trigger" aria-expanded="true">
+              <span>How do Unicore and AntiAddict modes differ?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-inner">
+                <p>In <strong>Unicore mode</strong>, Solstice writes one combined <code class="inline-code">waypoints.json</code> directly to your Unicore folder and backs up the previous file to <code class="inline-code">waypoints.bak.json</code>. In <strong>AntiAddict mode</strong>, you pick any base folder on your PC once in Settings — Solstice automatically creates a subfolder per needed item filled with numbered <code class="inline-code">TP_1.json</code> … <code class="inline-code">TP_N.json</code> files ready for AntiAddict's in-game F1 Import tool.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do I transfer my license if I switch or upgrade PCs?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-inner">
+                <p>Solstice uses Keygen.sh HWID licensing with self-service deactivation built straight into Settings. Click <strong>Deactivate This PC</strong> to unbind your current machine slot instantly, then paste the same key on your new PC.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Does Solstice work offline after activation?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-inner">
+                <p>Yes. All 640+ built-in routes, 75,161 waypoints, and 256×256 character/material portraits ship inside the portable Windows executable. Route stacking, deduplication, Nearest-Neighbor smoothing, and folder generation run completely locally.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Can I override built-in routes with my own custom JSON files?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-inner">
+                <p>Yes. Drag and drop any custom <code class="inline-code">.json</code> waypoint file directly onto Solstice (or point Solstice at your local route library folder) to override or supplement built-in routes. Custom overrides also work with Smart Mode smoothing and AntiAddict conversion.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER (EMBEDDED SOLSTICE LOGO, DISCORD & STRIPE LINKS)
+       ======================================================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img
+          class="footer-logo"
+          src="data:image/webp;base64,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"
+          alt="Solstice"
+        />
+        <span class="ver-pill" data-footer-ver>v5.8.0</span>
+      </div>
+
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#simulator">Simulator</a>
+        <a href="#formats">Output Formats</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link style="color:#a5b4fc;font-weight:600;">Discord</a>
+        <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link style="color:var(--accent-gold);font-weight:600;">Buy License (€1)</a>
+      </div>
+
+      <div>Not affiliated with HoYoverse / miHoYo.</div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       VANILLA JS APPLICATION LOGIC (ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // SITE_CONFIG — Live Payment & Community Links
+      // =======================================================================
+      const SITE_CONFIG = {
+        stripeUrl: 'https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07',
+        discordUrl: 'https://discord.gg/dRJ82UmVbD',
+        version: '5.8.0',
+      };
+
+      // Bind version labels and live links cleanly from SITE_CONFIG
+      document.querySelectorAll('[data-version-badge], [data-footer-ver]').forEach((el) => {
+        el.textContent = `v${SITE_CONFIG.version}`;
+      });
+      document.querySelectorAll('[data-stripe-link]').forEach((el) => {
+        el.setAttribute('href', SITE_CONFIG.stripeUrl);
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener noreferrer');
+      });
+      document.querySelectorAll('[data-discord-link]').forEach((el) => {
+        el.setAttribute('href', SITE_CONFIG.discordUrl);
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener noreferrer');
+      });
+
+      // =======================================================================
+      // 1. 4-PRESET SOLSTICE THEME SWITCHER
+      // =======================================================================
+      const THEMES = {
+        crimson: {
+          accent1: '#ef4454', accent1Rgb: '239, 68, 84',
+          accent2: '#f59e0b', accent2Rgb: '245, 158, 11',
+          card: '#14101d',
+          gold: '#e4be78', goldRgb: '228, 190, 120',
+          glowSecondary: '#3b1d5e',
+        },
+        sunset: {
+          accent1: '#fb7185', accent1Rgb: '251, 113, 133',
+          accent2: '#fb923c', accent2Rgb: '251, 146, 60',
+          card: '#18111b',
+          gold: '#fde68a', goldRgb: '253, 230, 138',
+          glowSecondary: '#4c1d45',
+        },
+        electro: {
+          accent1: '#a855f7', accent1Rgb: '168, 85, 247',
+          accent2: '#ec4899', accent2Rgb: '236, 72, 153',
+          card: '#140f22',
+          gold: '#d8b4fe', goldRgb: '216, 180, 254',
+          glowSecondary: '#3b0764',
+        },
+        cryo: {
+          accent1: '#38bdf8', accent1Rgb: '56, 189, 248',
+          accent2: '#818cf8', accent2Rgb: '129, 140, 248',
+          card: '#0f1623',
+          gold: '#bae6fd', goldRgb: '186, 230, 253',
+          glowSecondary: '#1e3a5f',
+        },
+      };
+
+      let activeTheme = THEMES.crimson;
+
+      function applyTheme(name) {
+        const t = THEMES[name] || THEMES.crimson;
+        activeTheme = t;
+        const root = document.documentElement.style;
+        root.setProperty('--accent-1', t.accent1);
+        root.setProperty('--accent-1-rgb', t.accent1Rgb);
+        root.setProperty('--accent-2', t.accent2);
+        root.setProperty('--accent-2-rgb', t.accent2Rgb);
+        root.setProperty('--bg-card', t.card);
+        root.setProperty('--accent-gold', t.gold);
+        root.setProperty('--accent-gold-rgb', t.goldRgb);
+        root.setProperty('--glow-secondary', t.glowSecondary);
+        root.setProperty('--border-hover', `rgba(${t.accent1Rgb}, 0.48)`);
+
+        document.querySelectorAll('.theme-dot').forEach((dot) => {
+          dot.classList.toggle('active', dot.dataset.theme === name);
+        });
+        drawRouteCanvas(1);
+      }
+
+      document.querySelectorAll('.theme-dot').forEach((dot) => {
+        dot.addEventListener('click', () => applyTheme(dot.dataset.theme));
+      });
+
+      // =======================================================================
+      // 2. LIVE DAILY SERVER RESET COUNTDOWN (ASIA / EU / NA -> 04:00 SERVER)
+      //    Asia (UTC+8): 20:00 UTC | EU (UTC+1): 03:00 UTC | NA (UTC-5): 09:00 UTC
+      // =======================================================================
+      const REGIONS = [
+        { code: 'ASIA', resetUtcHour: 20 },
+        { code: 'EU', resetUtcHour: 3 },
+        { code: 'NA', resetUtcHour: 9 },
+      ];
+      let regionIdx = 0;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function updateServerReset() {
+        const region = REGIONS[regionIdx];
+        const now = new Date();
+        const target = new Date(Date.UTC(
+          now.getUTCFullYear(),
+          now.getUTCMonth(),
+          now.getUTCDate(),
+          region.resetUtcHour, 0, 0, 0
+        ));
+        if (target.getTime() <= now.getTime()) {
+          target.setUTCDate(target.getUTCDate() + 1);
+        }
+        const totalSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const formatted = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+
+        document.querySelectorAll('[data-reset-region]').forEach((el) => { el.textContent = region.code; });
+        document.querySelectorAll('[data-reset-timer]').forEach((el) => { el.textContent = formatted; });
+      }
+
+      document.querySelectorAll('[data-reset-cycle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          regionIdx = (regionIdx + 1) % REGIONS.length;
+          updateServerReset();
+        });
+      });
+
+      updateServerReset();
+      setInterval(updateServerReset, 1000);
+
+      // =======================================================================
+      // 3. MOBILE MENU TOGGLE
+      // =======================================================================
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileDrawer = document.getElementById('mobileDrawer');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        const isOpen = mobileDrawer.classList.toggle('open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.querySelectorAll('[data-mobile-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+          mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // =======================================================================
+      // 4. INTERACTIVE ROUTE & OUTPUT SIMULATOR
+      // =======================================================================
+      const TARGETS = [
+        {
+          id: 'mavuika',
+          name: 'Mavuika',
+          sub: 'Pyro · Natlan',
+          seed: 17,
+          specialty: { id: 'purpurbloom', name: 'Withering Purpurbloom', count: 76, sample: [-581.88, 229.174, 9140.37] },
+          mob: { id: 'wooden_whistle', name: "Sentry's Wooden Whistle", count: 340, sample: [1860.92, 200.4, 15176.27] },
+        },
+        {
+          id: 'xilonen',
+          name: 'Xilonen',
+          sub: 'Geo · Natlan',
+          seed: 31,
+          specialty: { id: 'brilliant_chrys', name: 'Brilliant Chrysanthemum', count: 71, sample: [1422.55, 268.12, 10844.19] },
+          mob: { id: 'wooden_whistle', name: "Sentry's Wooden Whistle", count: 340, sample: [1860.92, 200.4, 15176.27] },
+        },
+        {
+          id: 'furina',
+          name: 'Furina',
+          sub: 'Hydro · Fontaine',
+          seed: 47,
+          specialty: { id: 'lakelight_lily', name: 'Lakelight Lily', count: 78, sample: [3210.42, 412.66, 3788.14] },
+          mob: { id: 'whopperflower_nectar', name: 'Whopperflower Nectar', count: 298, sample: [2844.19, 310.85, 4291.77] },
+        },
+        {
+          id: 'varka',
+          name: 'Varka',
+          sub: 'Anemo · Mondstadt',
+          seed: 61,
+          specialty: { id: 'wolfhook', name: 'Wolfhook', count: 54, sample: [-1942.4, 218.51, -124.88] },
+          mob: { id: 'damaged_mask', name: 'Damaged Mask', count: 412, sample: [-1510.22, 242.19, 412.6] },
+        },
+        {
+          id: 'snezhnaya',
+          name: 'Snezhnaya 7.2 Chests',
+          sub: 'Region · Full Pack',
+          seed: 83,
+          specialty: { id: 'cryo_sigil', name: 'Cryo Sigil Cache', count: 112, sample: [9612.44, 241.92, 4512.11] },
+          mob: { id: 'snezh_chest', name: 'Chest', count: 879, sample: [9525.3349609375, 220.36605834960938, 4370.3544921875] },
+        },
+      ];
+
+      const simState = {
+        format: 'unicore',        // 'unicore' | 'antiaddict'
+        queue: ['mavuika'],
+        smartMode: true,
+        includeSpecialties: true,
+        smoothRoute: true,
+        selectedFolderIdx: 0,
+        lastBackupLabel: null,
+        currentAppliedLabel: null,
+      };
+
+      // Resolve stacked routes with optional Smart Mode deduplication
+      function resolvePlan() {
+        const selectedTargets = simState.queue
+          .map((id) => TARGETS.find((t) => t.id === id))
+          .filter(Boolean);
+
+        const routes = [];
+        const seen = new Map();
+        let duplicateRouteCount = 0;
+        let duplicatePointCount = 0;
+        const duplicateNames = new Set();
+
+        selectedTargets.forEach((t) => {
+          const items = simState.includeSpecialties ? [t.specialty, t.mob] : [t.mob];
+          items.forEach((item) => {
+            if (seen.has(item.id)) {
+              duplicateRouteCount += 1;
+              duplicatePointCount += item.count;
+              duplicateNames.add(item.name);
+              if (!simState.smartMode) {
+                routes.push({ ...item, labelSuffix: ` (${t.name})` });
+              }
+            } else {
+              seen.set(item.id, true);
+              routes.push({ ...item, labelSuffix: '' });
+            }
+          });
+        });
+
+        const totalPoints = routes.reduce((sum, r) => sum + r.count, 0);
+        const seedSum = selectedTargets.reduce((sum, t) => sum + t.seed, 0);
+        const label = selectedTargets.map((t) => t.name).join(' + ');
+
+        return {
+          selectedTargets,
+          routes,
+          totalPoints,
+          duplicateRouteCount,
+          duplicatePointCount,
+          duplicateNames: Array.from(duplicateNames),
+          seedSum,
+          label,
+        };
+      }
+
+      // Deterministic coordinate generator for the 2D (X, Z) canvas preview
+      function generateNodes(seed, count) {
+        let s = (seed * 9301 + 49297) % 233280;
+        const rand = () => {
+          s = (s * 9301 + 49297) % 233280;
+          return s / 233280;
+        };
+        const pts = [];
+        for (let i = 0; i < count; i++) {
+          pts.push({
+            id: i,
+            x: 0.08 + rand() * 0.84,
+            y: 0.14 + rand() * 0.72,
+          });
+        }
+        return pts;
+      }
+
+      function nearestNeighborOrder(nodes) {
+        if (!nodes.length) return [];
+        const rem = nodes.slice();
+        const ordered = [rem.shift()];
+        while (rem.length) {
+          const prev = ordered[ordered.length - 1];
+          let bestIdx = 0;
+          let bestDistSq = Infinity;
+          for (let i = 0; i < rem.length; i++) {
+            const dx = rem[i].x - prev.x;
+            const dy = rem[i].y - prev.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq < bestDistSq) {
+              bestDistSq = dSq;
+              bestIdx = i;
+            }
+          }
+          ordered.push(rem.splice(bestIdx, 1)[0]);
+        }
+        return ordered;
+      }
+
+      function pathLength(nodes) {
+        let sum = 0;
+        for (let i = 1; i < nodes.length; i++) {
+          sum += Math.hypot(nodes[i].x - nodes[i - 1].x, nodes[i].y - nodes[i - 1].y);
+        }
+        return sum;
+      }
+
+      // Animated Canvas Route Preview
+      let animFrameId = null;
+      let animProgress = 1;
+
+      function triggerCanvasAnimation() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        const startTime = performance.now();
+        const duration = 520;
+
+        function tick(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          // Ease-out cubic
+          animProgress = 1 - Math.pow(1 - t, 3);
+          drawRouteCanvas(animProgress);
+          if (t < 1) {
+            animFrameId = requestAnimationFrame(tick);
+          } else {
+            animFrameId = null;
+          }
+        }
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      function drawRouteCanvas(progress) {
+        const canvas = document.getElementById('routeCanvas');
+        if (!canvas || !canvas.parentElement) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Coordinate grid
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1;
+        for (let x = 36; x < w; x += 36) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 36; y < h; y += 36) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const plan = resolvePlan();
+        const nodeCount = Math.min(34, 14 + plan.routes.length * 4);
+        const rawNodes = generateNodes(plan.seedSum || 17, nodeCount);
+        const smoothNodes = nearestNeighborOrder(rawNodes);
+        const activeNodes = simState.smoothRoute ? smoothNodes : rawNodes;
+
+        const rawDist = pathLength(rawNodes);
+        const smoothDist = pathLength(smoothNodes);
+        const savedPct = Math.max(0, Math.round((1 - smoothDist / rawDist) * 100));
+        const meters = Math.round((simState.smoothRoute ? smoothDist : rawDist) * 1450);
+
+        document.getElementById('canvasDist').textContent = `${meters.toLocaleString()}m`;
+        const optBadge = document.getElementById('canvasOptBadge');
+        if (simState.smoothRoute) {
+          optBadge.textContent = `-${savedPct}% distance`;
+          optBadge.style.background = `rgba(${activeTheme.accent2Rgb}, 0.16)`;
+          optBadge.style.color = activeTheme.gold;
+        } else {
+          optBadge.textContent = 'Unsorted Path';
+          optBadge.style.background = 'rgba(255, 255, 255, 0.07)';
+          optBadge.style.color = '#9ca3af';
+        }
+
+        // Progressive polyline drawing during transitions
+        const totalSegs = activeNodes.length - 1;
+        const drawnSegs = totalSegs * (typeof progress === 'number' ? progress : 1);
+
+        ctx.save();
+        ctx.beginPath();
+        activeNodes.forEach((pt, idx) => {
+          const px = pt.x * w;
+          const py = pt.y * h;
+          if (idx === 0) {
+            ctx.moveTo(px, py);
+          } else if (idx <= Math.floor(drawnSegs)) {
+            ctx.lineTo(px, py);
+          } else if (idx === Math.floor(drawnSegs) + 1) {
+            const frac = drawnSegs - Math.floor(drawnSegs);
+            const prev = activeNodes[idx - 1];
+            ctx.lineTo((prev.x + (pt.x - prev.x) * frac) * w, (prev.y + (pt.y - prev.y) * frac) * h);
+          }
+        });
+
+        if (simState.smoothRoute) {
+          ctx.strokeStyle = activeTheme.accent1;
+          ctx.lineWidth = 2.3;
+          ctx.shadowColor = activeTheme.accent1;
+          ctx.shadowBlur = 9;
+          ctx.setLineDash([]);
+        } else {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 5]);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw waypoint dots
+        activeNodes.forEach((pt, idx) => {
+          const px = pt.x * w;
+          const py = pt.y * h;
+          const isStart = idx === 0;
+          const isEnd = idx === activeNodes.length - 1;
+
+          ctx.beginPath();
+          ctx.arc(px, py, isStart || isEnd ? 5.2 : 3.1, 0, Math.PI * 2);
+          ctx.fillStyle = isStart ? activeTheme.gold : isEnd ? activeTheme.accent1 : '#ffffff';
+          ctx.fill();
+
+          if (isStart || isEnd) {
+            ctx.beginPath();
+            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.strokeStyle = isStart
+              ? `rgba(${activeTheme.goldRgb}, 0.52)`
+              : `rgba(${activeTheme.accent1Rgb}, 0.52)`;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        });
+      }
+
+      function renderSimulator(animateCanvas) {
+        const plan = resolvePlan();
+        const isAA = simState.format === 'antiaddict';
+
+        // Format switcher active state
+        const uBtn = document.getElementById('fmtUnicore');
+        const aBtn = document.getElementById('fmtAntiAddict');
+        uBtn.classList.toggle('active', !isAA);
+        uBtn.setAttribute('aria-selected', String(!isAA));
+        aBtn.classList.toggle('active', isAA);
+        aBtn.setAttribute('aria-selected', String(isAA));
+
+        // Render target buttons
+        const targetList = document.getElementById('targetList');
+        targetList.innerHTML = '';
+        TARGETS.forEach((t) => {
+          const inQueue = simState.queue.includes(t.id);
+          const row = document.createElement('div');
+          row.className = `target-row${inQueue ? ' active' : ''}`;
+
+          const mainBtn = document.createElement('button');
+          mainBtn.type = 'button';
+          mainBtn.className = 'target-main';
+          mainBtn.innerHTML = `<div class="target-name">${t.name}</div><div class="target-meta">${t.sub}</div>`;
+          mainBtn.addEventListener('click', () => {
+            simState.queue = [t.id];
+            simState.selectedFolderIdx = 0;
+            renderSimulator(true);
+          });
+
+          const qBtn = document.createElement('button');
+          qBtn.type = 'button';
+          qBtn.className = `q-btn${inQueue ? ' queued' : ''}`;
+          qBtn.textContent = inQueue ? '✓ Queued' : '+ Queue';
+          qBtn.addEventListener('click', () => {
+            if (inQueue) {
+              if (simState.queue.length > 1) {
+                simState.queue = simState.queue.filter((id) => id !== t.id);
+              }
+            } else {
+              simState.queue.push(t.id);
+            }
+            simState.selectedFolderIdx = 0;
+            renderSimulator(true);
+          });
+
+          row.appendChild(mainBtn);
+          row.appendChild(qBtn);
+          targetList.appendChild(row);
+        });
+
+        // Queue chips & Smart Mode deduplication status
+        document.getElementById('queueCount').textContent = String(plan.selectedTargets.length);
+        const chipsWrap = document.getElementById('queueChips');
+        chipsWrap.innerHTML = '';
+        plan.selectedTargets.forEach((t) => {
+          const chip = document.createElement('span');
+          chip.className = 'queue-chip';
+          chip.textContent = t.name;
+          if (plan.selectedTargets.length > 1) {
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.textContent = '×';
+            rm.setAttribute('aria-label', `Remove ${t.name}`);
+            rm.addEventListener('click', () => {
+              simState.queue = simState.queue.filter((id) => id !== t.id);
+              simState.selectedFolderIdx = 0;
+              renderSimulator(true);
+            });
+            chip.appendChild(rm);
+          }
+          chipsWrap.appendChild(chip);
+        });
+
+        const dedupBanner = document.getElementById('dedupBanner');
+        dedupBanner.className = 'dedup-banner';
+        if (plan.duplicateRouteCount > 0 && simState.smartMode) {
+          dedupBanner.classList.add('saved');
+          dedupBanner.textContent = `Smart Mode: Deduped ${plan.duplicateNames.join(', ')} — removed ${plan.duplicatePointCount} duplicate waypoints.`;
+        } else if (plan.duplicateRouteCount > 0 && !simState.smartMode) {
+          dedupBanner.classList.add('warn');
+          dedupBanner.textContent = `Smart Mode OFF: ${plan.duplicatePointCount} overlapping waypoints (${plan.duplicateNames.join(', ')}) included twice.`;
+        } else {
+          dedupBanner.textContent = '';
+        }
+
+        // Headers & Action Button
+        document.getElementById('canvasTitle').textContent = `${plan.label} — ${simState.smoothRoute ? 'Smoothed Path' : 'Raw Path'}`;
+        document.getElementById('canvasPts').textContent = `${plan.totalPoints.toLocaleString()} pts`;
+        document.getElementById('canvasRoutes').textContent = `${plan.routes.length} route${plan.routes.length > 1 ? 's' : ''}`;
+        document.getElementById('simRunLabel').textContent = isAA
+          ? `Generate ${plan.routes.length} AntiAddict Folder${plan.routes.length > 1 ? 's' : ''}`
+          : 'Write Unicore waypoints.json';
+
+        const undoBtn = document.getElementById('simUndoBtn');
+        undoBtn.style.display = isAA ? 'none' : 'block';
+        if (simState.lastBackupLabel) {
+          undoBtn.disabled = false;
+          undoBtn.textContent = `↺ Undo to "${simState.lastBackupLabel}" (waypoints.bak.json)`;
+        } else {
+          undoBtn.disabled = true;
+          undoBtn.textContent = '↺ Undo from waypoints.bak.json (Run swap first)';
+        }
+
+        // Output Preview Pane
+        const outputTitle = document.getElementById('outputTitle');
+        const outputTag = document.getElementById('outputTag');
+        const folderTabs = document.getElementById('folderTabs');
+        const codePreview = document.getElementById('codePreview');
+        const statusPath = document.getElementById('statusPath');
+
+        if (!isAA) {
+          outputTitle.textContent = 'Unicore Output · waypoints.json';
+          outputTag.textContent = 'Auto-Backup: waypoints.bak.json';
+          folderTabs.style.display = 'none';
+          statusPath.textContent = 'Unicore: C:\\Games\\Unicore\\waypoints.json';
+
+          const r0 = plan.routes[0];
+          const r1 = plan.routes[1] || r0;
+          codePreview.textContent =
+`[
+  {"x": ${r0.sample[0]}, "y": ${r0.sample[1]}, "z": ${r0.sample[2]}, "name": "Point1"},
+  {"x": ${r1.sample[0]}, "y": ${r1.sample[1]}, "z": ${r1.sample[2]}, "name": "Point2"},
+  // ... ${(plan.totalPoints - 2).toLocaleString()} more ${simState.smoothRoute ? 'Nearest-Neighbor smoothed' : 'raw'} waypoints across ${plan.routes.length} route(s)
+]`;
+        } else {
+          outputTitle.textContent = `AntiAddict Output · ${plan.routes.length} Item-Sorted Folder${plan.routes.length > 1 ? 's' : ''}`;
+          outputTag.textContent = 'Ready for F1 Import Picker';
+          statusPath.textContent = 'AntiAddict: C:\\Users\\Desktop\\Solstice_AntiAddict\\';
+
+          if (simState.selectedFolderIdx >= plan.routes.length) {
+            simState.selectedFolderIdx = 0;
+          }
+
+          folderTabs.style.display = 'flex';
+          folderTabs.innerHTML = '';
+          plan.routes.forEach((route, idx) => {
+            const tab = document.createElement('button');
+            tab.type = 'button';
+            tab.className = `folder-tab${idx === simState.selectedFolderIdx ? ' active' : ''}`;
+            tab.textContent = `${route.name}${route.labelSuffix} (${route.count})`;
+            tab.addEventListener('click', () => {
+              simState.selectedFolderIdx = idx;
+              renderSimulator(false);
+            });
+            folderTabs.appendChild(tab);
+          });
+
+          const activeRoute = plan.routes[simState.selectedFolderIdx] || plan.routes[0];
+          const treeLines = plan.routes.map(
+            (r) => `${r.name}${r.labelSuffix}/TP_1.json ... TP_${r.count}.json`
+          );
+          const tp1 = JSON.stringify({
+            description: `(1) ${activeRoute.name}`,
+            name: `(1) ${activeRoute.name}`,
+            position: activeRoute.sample,
+          });
+          codePreview.textContent =
+`${treeLines.join('\n')}
+
+// ${activeRoute.name}/TP_1.json
+${tp1}`;
+        }
+
+        if (animateCanvas) {
+          triggerCanvasAnimation();
+        } else {
+          drawRouteCanvas(1);
+        }
+      }
+
+      // Toast Notification
+      let toastTimer = null;
+      function showToast(title, body) {
+        const toast = document.getElementById('simToast');
+        document.getElementById('toastTitle').textContent = title;
+        document.getElementById('toastBody').textContent = body;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+      }
+
+      // Wire Simulator Events
+      document.getElementById('fmtUnicore').addEventListener('click', () => {
+        simState.format = 'unicore';
+        renderSimulator(false);
+      });
+      document.getElementById('fmtAntiAddict').addEventListener('click', () => {
+        simState.format = 'antiaddict';
+        renderSimulator(false);
+      });
+      document.getElementById('optSmartMode').addEventListener('change', (e) => {
+        simState.smartMode = e.target.checked;
+        simState.selectedFolderIdx = 0;
+        renderSimulator(true);
+      });
+      document.getElementById('optSpecialties').addEventListener('change', (e) => {
+        simState.includeSpecialties = e.target.checked;
+        simState.selectedFolderIdx = 0;
+        renderSimulator(true);
+      });
+      document.getElementById('optSmooth').addEventListener('change', (e) => {
+        simState.smoothRoute = e.target.checked;
+        renderSimulator(true);
+      });
+      document.getElementById('demoDedupBtn').addEventListener('click', () => {
+        simState.queue = ['mavuika', 'xilonen'];
+        simState.smartMode = true;
+        document.getElementById('optSmartMode').checked = true;
+        simState.selectedFolderIdx = 0;
+        renderSimulator(true);
+        showToast('Mavuika + Xilonen Queued', "Smart Mode deduplicated shared Sentry's Wooden Whistle routes.");
+      });
+      document.getElementById('clearQueueBtn').addEventListener('click', () => {
+        simState.queue = ['mavuika'];
+        simState.selectedFolderIdx = 0;
+        renderSimulator(true);
+      });
+
+      document.getElementById('simRunBtn').addEventListener('click', () => {
+        const plan = resolvePlan();
+        if (simState.format === 'antiaddict') {
+          showToast(
+            'AntiAddict Folders Built',
+            `Created ${plan.routes.length} item folder(s) (${plan.totalPoints.toLocaleString()} TP_*.json files) ready for F1 Import.`
+          );
+        } else {
+          simState.lastBackupLabel = simState.currentAppliedLabel || 'Previous Route';
+          simState.currentAppliedLabel = plan.label;
+          renderSimulator(false);
+          showToast(
+            'Unicore Route Written',
+            `Saved waypoints.bak.json and wrote ${plan.totalPoints.toLocaleString()} pts for ${plan.label}.`
+          );
+        }
+      });
+
+      document.getElementById('simUndoBtn').addEventListener('click', () => {
+        if (!simState.lastBackupLabel) return;
+        const restored = simState.lastBackupLabel;
+        simState.lastBackupLabel = null;
+        renderSimulator(false);
+        showToast('Backup Restored', `Restored "${restored}" from waypoints.bak.json.`);
+      });
+
+      // =======================================================================
+      // 5. FAQ ACCORDION & SCROLL REVEAL
+      // =======================================================================
+      document.querySelectorAll('.faq-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.faq-item');
+          const willOpen = !item.classList.contains('open');
+          document.querySelectorAll('.faq-item').forEach((el) => {
+            el.classList.remove('open');
+            const trigger = el.querySelector('.faq-trigger');
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+          });
+          if (willOpen) {
+            item.classList.add('open');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+      } else {
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+      }
+
+      window.addEventListener('resize', () => drawRouteCanvas(1));
+
+      // Initial simulator render
+      renderSimulator(false);
+    })();
+  </script>
+</body>
+</html>
