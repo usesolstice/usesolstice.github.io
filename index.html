@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solstice v5.8.0</title>
+  <title>Solstice v5.8.1</title>
   <link rel="icon" type="image/x-icon" href="icon.ico" />
   <link rel="shortcut icon" href="icon.ico" />
-  <meta name="description" content="Solstice v5.8.0: Automated waypoint route manager for Genshin Impact. 640+ built-in routes, 75,161 waypoints, Smart Mode deduplication, Nearest-Neighbor smoothing, and native Unicore & AntiAddict outputs." />
+  <meta name="description" content="Solstice v5.8.1: Automated waypoint route manager for Genshin Impact. 640+ built-in routes, 75,161 waypoints, Smart Mode deduplication, Nearest-Neighbor smoothing, and native Unicore & AntiAddict outputs." />
   <meta name="theme-color" content="#0b0910" />
 
   <!-- Google Fonts: Inter & JetBrains Mono with crisp system fallbacks -->
@@ -285,6 +285,18 @@
     .btn-discord:hover {
       background: rgba(88, 101, 242, 0.28);
       border-color: rgba(129, 140, 248, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .btn-funpay {
+      background: rgba(56, 152, 236, 0.16);
+      border: 1px solid rgba(56, 152, 236, 0.48);
+      color: #e6f4ff;
+    }
+
+    .btn-funpay:hover {
+      background: rgba(56, 152, 236, 0.28);
+      border-color: rgba(96, 180, 250, 0.78);
       transform: translateY(-1px);
     }
 
@@ -1536,7 +1548,7 @@
           src="data:image/webp;base64,UklGRgoTAABXRUJQVlA4WAoAAAAQAAAAagAALwAAQUxQSEgKAAABsIbtv2m52e+/1j5nFNua2JzUiG3bdVDbtn3Z1jS17XYcTjOd2JMOzl5rr9+Hvc9Jk/ft94iYgBYT4OG/Up6Zgth/BU7lMMT+IxR+9KfAk/8ED2No1gA6ify/Eq0BhS/IJ2pBaQGgcJSrtAe1OgpEawACjYE2wR/GAFBxGdFICSBHjcZUjoQ+QqI1gLrjVwwCNG5jNfnJjHoAzrgCMdSCkqNDyYAdtrSHkn9PaU8DqD/93YI7eilAdHo+EwlyW+49rXpUd4XXYSng6aNApE4pfealK/kXlA6F04Y+UsFXOiNSoadPssInb0HV5vbAPU9mIlKODDyscgk3DxqHLRpQkHiLwUuf2kD+dgygJQSFwTMu2UNrEod63MZtS2rVryo6byRE8C8rSaLQgww6QKWkFCDAwNtbxKRzJcM3xxFXiBR0HgwMrgqc467cgFyAC0neBo2MlCQZIICI0jHdzTGRrWNaSTJAC2L38x8BHqAhzRykrGIfTkbDg846R9K3r6LxhZ+QIyXzWkkmgniE6HHNIQqRrQJW1EFYVEj0qD6QlkWsMl/c9i1t8Mp1K2v3PWXVZFFRGtN4xzcMO+MYuCUAclmA3pUdREWIwjktIQAUTilsqIEnHht2yomLSTf7xFNGPfM4IACU6rHnPO++y5duCUgGtF9/s6EqYGk2kkDjY7JsUO83acmA5Mf33aLnceQNvB5eSAmefQMaYYVELgZ+xcP9tJ8nCF/LM+OIPcwq39Jako6/NfSyIFFKWm9jbmz1bsudhxjQkSuBaSV77MHWogCN+IscEpWGXjW8vFfpYRX1gBJktsX9waEcxOVnpliagYbzk0Hh2Ir7S0i3v2vf3+is/QxeHHmsYS5iotDgM+5pCAG0h9t/cj7PR+5XZ86Z/TZ9Pj17/opv3sCQ8fDUvX2upuGOHGDofWXkpVPGjLi0ZOYjw/FsC0gUNI65u8wmeAeQud4luEDFcTMNDa+Ah9Z/0BYLIntW0RrDZ9oAgqtZxeUA0OwtjlHoUJPPgJaJB0bFJ9ZYdgZQtx2GB6N+GQKdBAr4iDW8TGfhTlrTDriZAbfR8jrU38Ia/gaB6NGPV9GSrOG+td8P8G5jNVd76c0Wl7FUUPd50mcNw13KaZnjxTSQjhf2VI1KBRq/0+dHyIw9SuOf0PkT+tzYvpyGH/RbFBjmAdByOhlw3/2GlnwGuJ7VXAmZSdoSnLSNzrKo57R91vya9jcDDoCCUu0briEHpeLpWUHAgCOAZ53P8itpfN6JB+n7HN2clkWIzHOGs9HjUd+Y/oL7WM1zBNOMz8KsS383xr3kAWeQd2NHSLRoGX3yXW5fY0iEaI2m5QztuPHKexK0XPEnDcer6fS5Bf1pWRhS8g4Ns3UGnnS7G6HFXvpcg64f+ZaFMSxnwuV19vQga7vHtjNgfwCCRxZudp9CISwAmg++KwiY3LhbvqaraoVOxnGD9EsmqoQ+n7rglNhoHmgh+g36bnunjFa+YzGa7aVxL/aOYTyvA8oYcKBOa5SRs+l9cga8kKh2p7+2g9HOGEsGfP9HsjQdtbaRG1WoAIDGQJNwJJcj/jpHApezhl+mIds4lqAv6fMipOm3n4W3qCpwLC0u//PUPGf5iVIAoFXLs579k6nbKnff9+QfAArIjehPy3zAi7VdT9LaYEcO4m8X18UtrOYFQHvjWIysXUzwEqgWk4HFpCPJvWd+wwQ3NJOQAlaVkpvWltAlq67gkwec298LfStcUHNSV1oWAkC7qTNv2s3AserCOGaPjDgnqkjjYVa7J5ppD/F4nVmHnOPHH71XTnLrBHgAFJr/yrULmmeeX+ZScHziAtrAjcM4F1iemR3hjZgQB9D8dVpDFi6NwbuR1VwZVRKXBfRd+YmILmIQ3P89yX1PvJutJNR4x+c9ga7fMdIaR9K6JdhJlgDyF1mOvrT8E7r9C/vubQHgYzKw5P7vW1+dSjGwgoa28s/X7rrlltufqaAjaXd+eHfeJdAIf/IQgDMSNI60JGlJBhzxE7k+hvRScoP0ixDgGf59PHDqD48zCBK8HLdGSAfjmN8wayYND9NPVJfvCW6CRnjy44jjetIy8tvLf2VAy+8yC8gDjdC0gtwY8Rugkb6Ze5qrZqvxAX2uU7g5Aq2sY37jhzcGjrQm0oZIVr89EAqRV9bXuIPGkXTuyUFZT238njS8AGW0zJFjabkJ/WmZp7VuhWsDXoSsRupmVvNa4CZWcxWa5NQ4lqDeS86ygnQk6Vs69/t9w9OQ4vHAEiYcSVrOwX2XNqh9gD4nDqAxXIPz6Rv27UzLnwDck34ig1/rAOn3s4aLkrX6wRoWpukFTLhPb9xGx8AcStBxTqduQ6aPyI5FedK6wpCkDZzbOqQjIN+whlNG7WKCP+FHJrhjxCD6fOKYPiv9Nt2Nz9ILYniVNfZ5iVgJDA4si2PXktbyq5zXnc8UgzfmDmjgSUjjIfKAoyMDy2eR7uET1rjL0GotLd90lu+2wOU0dCQ5dwzpyNx7aMlD/XFLhLT0HYtR755DZMCtuwNue+DNIORcYt+fNzSFDqHhfpd3Iw1vL6A1XAzJ2Omq+Y2GvE1Ly7cUdJELSN8mmDvt/g/IBGmZuLtDOm6KQGfjuCUG3P7zX9Yn+V5jTPBNKCDJymXQod7kpGvptqPBNzRBdT88StL+2kRJ7b+CmmBjFpp8yGjrTFvguCL6xh06C9AR5wDn01iOhNdl0FDSt3vHYMgOMrDOrPvxAH97N7gVGsDxrjLjcfIthaxfaPj3L+T+G3uIwMNU+pyMjEVXjBnQrVfOWXn0+SDS0LiAtmqgxJQXcaV4bYsc1zZQAsxe9jTNsIyYarHyd9LZYNPHb7Po6sIl0EAP7sId5HOShtY7GZD8pAMilfzMH5USJI0/GFi/J9LR5R+eCw0ofMgE30MMXVieCYEIgBeYDQVAjfmY4ekjDiZmnddERMWKbcYS8jeIh5ON9flZDDEV8rCAs+BBPK2UUnG02+/z5zQdx8u7PS3QONY55/yeiOOOVfAAQHkKV9wU1xAPwAkvOQZ7a7cpOJDTUInGyVxal850VcrD5bRbGkAjUtC8vBkESZVMqWCCDyNdzb0LHqDQvsIF3N8SSjwtiBagroewFiDnTfJTNC5fJwIoLNrV8SXyMaQpHVvHUfCQXF+mkaqg69skr4C06iIKgMZzrOYT0DhMjeRaAyev5QM4nrPhARr9zxz8jzNDgLg+fwM8lQLqI3UFzN5IXoWknkygz6GiAUkJkgxQChjy/Sp8nhuCBmQBuW1JE6DOsbEVnqRw2EqhziXb+VomtAAQ1N/LsnQIjqhWwKQ6876CBgClFKbvIXe9ddncVRsfgE5BDgfQQJPzyjaNRaTGm3wCGkdaAxh8bRQAjXaPHmT4vdpKUvg3RQN65nPnNBUBPFnBmfCOGODhhAkpQAPtlt7z7HWnAIIjLB6AVk0hgEIfPxvqKBA0TEOqSiNSBEdetEakoN7aNPxPKs/zPI2jVCQEeJNwlAoAVlA4IJwIAABQIwCdASprADAAPm0sjUYkIqEhNtquqIANiWwAvj/V0Fl/Rsvy7LnoP2z/mA86r0N7xnvFf9o/8Xo75oB/AOy7+weCvka9dx126PCDw+7yfi9qBOq+9P5P0AvZ76p3ympH4Q9EX9D9Bf9P4MP2r/R+wB/Kv6n/y/737qP9T/5f8r5zfzv/H/+H3Av5V/Uf+V/cva19f37Iex7+tySNeU7Uztw7djIijIk9UZtbLn+Q12+vc1RbfHm/qQ8+zDrdWjjShcMZ0tJyJPK7PLsf6KPQ5rxpIpHdVJiFyhM0hnrGRTpjwntRl7kPU8/488y37shKKy02ywwYamxng/t4renO2h7ZCQBsr1Qxav0FigH1fNh+OD24DZ1oBvbdTE/jjcbQVAAA+SUq2jZXqfU2P9cIOp4QZxQpNBAlvWzc0d68gxQvdtZxjPDc3J0nYeykZwh+NjxlEN9LSpZc0HLw7YAx3m4gp7PS82Dl3i7/D8I7DOPeMA3W9De266h0Z8LGIldtFLnsgYZDaHjjnwvcomTtf7qlp8lR9hCnq/l50CLAet2d8ihO8Sp1+yy5iXEs1a7eNugETv+XGjtSNLGDeVSjN+ZqON0TvL2+6d1hAMu+8ScdQcqngxbXyPZgDRl8hzfrpNIcbubkWvOcWps9r/c0CV+lreOdWSVS1K1ls9N0cBH8XMR5Ux37RkYtn2KUN6spALoMQkguKph/ZNGbNb8j1X3hfFzU2IYUWX0NIYlLmoF5dnB1yNupO4QvAgTZyM6iklSZyykoNl6ujDHJxUiNr5pdK139ZaCws4f300ccX6AJ0+c1E1fwj9NdMlc/+vCvrWF3GVT1HVDbG/o/Q467ntp9autYCQQH/PQVMj1fxXvVQ8OvVooWWxLEGHmEIsLq3ck1x7rXerEuoDwyyYhuXVaajrKue3fcPxYFwgPij80XdG8EVPr4EjOjsYfY3lPhAnYUzEtBOlfd6y73ESDPHErdwJtK37ImDDBeCCGJaPmCNXBeFdgjwOKcrkZAOHSht4hZTbuSOu8s2DjC/Z0leb/psbV5LBxS0dG7/vTVh8AKFJfhsv6KBAz8Nv2jwDBRVsP3+t8J051/LySbSMCsd8yGL/57NAl6YbBtMJyHo/78K4/lvvjdEn/ObbDu90pugEuMjFLLzy78XZQ5J7H5VponF7WABdwlJsUF6rO3sDP4ckcKKmkK64jTYHBegiMfyUIKxzlnwfoSTgyxfKgZmTCDR8FX7iKmU1ke97K5E0c/FqgrKnTwSMGDiHaPC48zPUHUuG/FSJAd5ZhzCsjI5E5RTLvZf411cN1HsWReZlJtm0rMXVN9ZBAvG/WvY0+3pbQldELeIMJCMqlwkKICnZ0BZVzj8HwLKpHcEV7IcaS+REzgLJREH3cfLM6c6fEUMDGqeei2JZQTy9w7KeIc32wxz9aocKNhatmEFu/LTz7bnlWqT++7eEHUx3gGFsabWalyVTYUm0CP/Dkr0SbxPEKBp8V+xFSwww4Fp3mcFFftMi2GWiprnFFVmeppqJxOJdGoFWQOjMDwFmkl5hpYCu711gpDxSE1nWDNjeSTDQdNXnX7FcA3sWkPugYMs19F6Zp9ITgnx+hTgHsvvfsPbeVvElZ3VMCAd1j4yTYxmLTfwmJoI9Jm/csAm3PUUJbMt8MfFOZio3hDxVMUbn3poUNR5oRunCr3gYBnjoxE6Dj7Snj4PVxWp6ewbVG+/GktR3XX7C7mExrKia2eMMc8IqcYAEThWKAsSMjIDyCk68iLY04m34JuQ9zrTZUp6Am6JRQ7Ur1b3rUNGm889MLD3jGosK8Jk6iCbuzNL5jmQffupTvQEyL0UZYsWkitHXYH0MFfLsOwNqMo96IYfdNChV4JPCrFHiLIjTQVuDt6WDYRpey0d5HwuP8rod40x/jZvww6EhEZzQ5v2doNwusJ+vMsU7WYyLi2ZATv6G7qlH0dIpaVBU8i2NQSiiy14lfkEVa0CNTH9Wfn3RXza4G4k9D/MtKqPusH7EYOBp6X+iSzN7HCKCalOH/wN0fobb/cxQII7kp1ywpHWHLD0O1AMW0gIeXp94J1uJXRRj3kfgksKudlXerFBInLK8lPgy+iIHffGcI3BMcRSuoS8cKuQl3g+Rtb6zNAUlhfnthf8iGH/3D8G/+ZNzy7garoumDx+HKhJaR6UFyK8u8n6ZXGwBAg7WPlHpgtfynnJFNflVOsmP24wRosZGwMPog+FB3r95IgT+xNHobugk1lhbYeK48B7+13yIABk3n2Z7XDkhyvsm831yrBrBN8uiAHmGHSFXPgWdsIx/Vgh2JElMsg5yjSuNwYlpk90TKMsocLBKNiX0qqR78DXLPfnumIrUyp//BD2GBhp5PTdIpdXWKI9x8Deb/wJKP4rfDJyQV5yu4GEvo6wkTVJMMHJDtN8KD04camAIpWcWvc9qyX58IPEiO4XIaxp4z8i9AtV2cRkL5SEsEWQUURfCzzdVOcfcp9SjYCPNTPf8mLxEquuA+4w5abtGuGdHZzMSRcia0npKgvHw+RVYWbOGAbQHJ8FLKMTmtlIlzRNuqSy+yrzk+Mrwmso6Dy/l/pfRPQjWos//V7ZQrjpyZDicX6ac5/P1ZEutpcchCDxMJOVdp2lpJbCRF/2AoCflDyn7TEDeIgGmMa0Z+pTX2cGmitpPF4vhCgFXEaxOOgzmX7YCgVlsK5dqV2lMF+UfZrhhg92iBMkSAGgU552EQ2dyFjhUMPlceeK53eRK/LxthOJJlWsepsJ2sULAxIK6SoOmE/a/TnDSY/nbKwtLatyNdKZRfwAngbppWVJIiuGRma8YXxh5qcEcE1aK7b9+ee6r5s5s81X+0FkEwQ8PDtu7xCFtqIOe6EqNS6o1APpJznAnmYZ4hbOteACj0IyVP9yOWlV6Y5cDLfQfRPlO2ywgAAAA=="
           alt="Solstice"
         />
-        <span class="ver-pill" data-version-badge>v5.8.0</span>
+        <span class="ver-pill" data-version-badge>v5.8.1</span>
       </a>
 
       <!-- Center Navigation -->
@@ -1566,7 +1578,7 @@
         </div>
 
         <!-- Discord Invite -->
-        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord nav-desktop-only">
+        <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord nav-desktop-only">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
           Discord
         </a>
@@ -1613,7 +1625,7 @@
       </div>
 
       <div class="mobile-drawer-actions">
-        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord">Join Discord</a>
+        <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-sm btn-discord">Join Discord</a>
         <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link class="btn btn-sm btn-primary">Buy Lifetime (€1)</a>
       </div>
     </div>
@@ -1627,7 +1639,7 @@
       <div class="container">
         <div class="eyebrow">
           <span class="status-pulse"></span>
-          WINDOWS PORTABLE · UNICORE &amp; ANTIADDICT · v5.8.0
+          WINDOWS PORTABLE · UNICORE &amp; ANTIADDICT · v5.8.1
         </div>
 
         <h1 class="hero-title">
@@ -1648,7 +1660,7 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
 
-          <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
+          <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
             Join Discord
           </a>
@@ -1699,7 +1711,7 @@
           <div class="app-titlebar">
             <div class="titlebar-left">
               <span class="status-pulse"></span>
-              <span class="titlebar-label">Solstice v5.8.0</span>
+              <span class="titlebar-label">Solstice v5.8.1</span>
               <span class="titlebar-sub">· Route Pipeline Preview</span>
             </div>
 
@@ -1913,7 +1925,7 @@
     <section id="features" class="section reveal">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">WHAT'S INSIDE v5.8.0</span>
+          <span class="eyebrow">WHAT'S INSIDE v5.8.1</span>
           <h2 class="section-title">Practical Route Tooling, Zero Manual Sorting</h2>
           <p class="section-sub">
             Built as a standalone portable Windows desktop app with local offline data and instant route compilation.
@@ -1966,7 +1978,7 @@
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
             </div>
             <h3>HWID-Locked Keygen.sh Licensing</h3>
-            <p>Instant €1 lifetime license via Stripe, automated Discord bot verification, and self-service PC deactivation whenever you switch hardware.</p>
+            <p>Instant €1 lifetime license via Stripe or FunPay, automated Discord bot verification, and self-service PC deactivation whenever you switch hardware.</p>
           </div>
         </div>
       </div>
@@ -2001,7 +2013,11 @@
                 Checkout on Stripe (€1)
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </a>
-              <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
+              <a href="https://funpay.com/en/lots/offer?id=84139868" target="_blank" rel="noopener noreferrer" data-funpay-link class="btn btn-funpay">
+                Buy on FunPay
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link class="btn btn-discord">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
                 Claim Key in Discord
               </a>
@@ -2011,13 +2027,13 @@
             <div class="activation-steps">
               <div class="step-box">
                 <div class="step-num">STEP 01</div>
-                <div class="step-title">Checkout on Stripe</div>
-                <div class="step-desc">Complete the €1 one-time payment on <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link>Stripe</a>.</div>
+                <div class="step-title">Checkout on Stripe or FunPay</div>
+                <div class="step-desc">Complete the €1 one-time payment on <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link>Stripe</a> or <a href="https://funpay.com/en/lots/offer?id=84139868" target="_blank" rel="noopener noreferrer" data-funpay-link>FunPay</a>.</div>
               </div>
               <div class="step-box">
                 <div class="step-num">STEP 02</div>
                 <div class="step-title">Join Discord &amp; Claim Key</div>
-                <div class="step-desc">Enter <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link>Solstice Discord</a> to verify with the bot and download the latest release.</div>
+                <div class="step-desc">Enter <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link>Solstice Discord</a> to verify with the bot and download the latest release.</div>
               </div>
               <div class="step-box">
                 <div class="step-num">STEP 03</div>
@@ -2104,7 +2120,7 @@
           src="data:image/webp;base64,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"
           alt="Solstice"
         />
-        <span class="ver-pill" data-footer-ver>v5.8.0</span>
+        <span class="ver-pill" data-footer-ver>v5.8.1</span>
       </div>
 
       <div class="footer-links">
@@ -2113,7 +2129,7 @@
         <a href="#formats">Output Formats</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
-        <a href="https://discord.gg/dRJ82UmVbD" target="_blank" rel="noopener noreferrer" data-discord-link style="color:#a5b4fc;font-weight:600;">Discord</a>
+        <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link style="color:#a5b4fc;font-weight:600;">Discord</a>
         <a href="https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07" target="_blank" rel="noopener noreferrer" data-stripe-link style="color:var(--accent-gold);font-weight:600;">Buy License (€1)</a>
       </div>
 
@@ -2133,8 +2149,9 @@
       // =======================================================================
       const SITE_CONFIG = {
         stripeUrl: 'https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07',
-        discordUrl: 'https://discord.gg/dRJ82UmVbD',
-        version: '5.8.0',
+        funpayUrl: 'https://funpay.com/en/lots/offer?id=84139868',
+        discordUrl: 'https://discord.gg/xpjQb2nctG',
+        version: '5.8.1',
       };
 
       // Bind version labels and live links cleanly from SITE_CONFIG
@@ -2143,6 +2160,11 @@
       });
       document.querySelectorAll('[data-stripe-link]').forEach((el) => {
         el.setAttribute('href', SITE_CONFIG.stripeUrl);
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', 'noopener noreferrer');
+      });
+      document.querySelectorAll('[data-funpay-link]').forEach((el) => {
+        el.setAttribute('href', SITE_CONFIG.funpayUrl);
         el.setAttribute('target', '_blank');
         el.setAttribute('rel', 'noopener noreferrer');
       });
