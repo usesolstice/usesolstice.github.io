@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solstice v5.8.1</title>
+  <title>Solstice v5.8.2</title>
   <link rel="icon" type="image/x-icon" href="icon.ico" />
   <link rel="shortcut icon" href="icon.ico" />
-  <meta name="description" content="Solstice v5.8.1: Automated waypoint route manager for Genshin Impact. 640+ built-in routes, 75,161 waypoints, Smart Mode deduplication, Nearest-Neighbor smoothing, and native Unicore & AntiAddict outputs." />
+  <meta name="description" content="Solstice v5.8.2: Automated waypoint route manager for Genshin Impact. 567 built-in routes, 76,479 waypoints up to 7.2 Novokitezhgrad, built-in auto-updater, expandable region sub-areas, 11 languages, and Smart Mode deduplication." />
   <meta name="theme-color" content="#0b0910" />
 
   <!-- Google Fonts: Inter & JetBrains Mono with crisp system fallbacks -->
@@ -395,10 +395,14 @@
     .nav-links {
       display: none;
       align-items: center;
-      gap: 22px;
-      font-size: 0.86rem;
+      gap: 16px;
+      font-size: 0.83rem;
       font-weight: 500;
       color: var(--text-secondary);
+    }
+
+    .nav-links a {
+      white-space: nowrap;
     }
 
     .nav-links a:hover {
@@ -557,9 +561,9 @@
     }
 
     /* ==========================================================================
-       6. INTERACTIVE ROUTE & OUTPUT SIMULATOR
+       5B. INTERACTIVE MAP PREVIEW WIDGET
        ========================================================================== */
-    .app-frame {
+    .map-frame {
       border-radius: 20px;
       overflow: hidden;
       background: var(--bg-card);
@@ -567,18 +571,432 @@
       box-shadow:
         0 30px 80px -24px rgba(0, 0, 0, 0.85),
         0 0 0 1px rgba(var(--accent-1-rgb), 0.18);
-      position: relative;
     }
 
-    .app-titlebar {
+    .map-toolbar {
       min-height: 48px;
-      padding: 8px 16px;
+      padding: 10px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       background: #100c18;
+      border-bottom: 1px solid var(--border-subtle);
+      user-select: none;
+    }
+
+    .map-toolbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .map-zoom-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(var(--accent-gold-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-gold-rgb), 0.32);
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .map-viewport {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 60vh, 580px);
+      overflow: hidden;
+      background: #12171d;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .map-viewport.dragging {
+      cursor: grabbing;
+    }
+
+    .map-stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1024px;
+      height: 890px;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    .map-stage.smooth-zoom {
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .map-preview-img {
+      width: 1024px;
+      height: 890px;
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .map-route-svg {
+      position: absolute;
+      inset: 0;
+      width: 1024px;
+      height: 890px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .map-markers-layer {
+      position: absolute;
+      inset: 0;
+      width: 1024px;
+      height: 890px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .map-marker {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(var(--marker-inv-scale, 1));
+      transform-origin: center center;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px 4px 7px;
+      border-radius: 999px;
+      background: rgba(11, 9, 16, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f5f3f9;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .map-marker:hover {
+      border-color: var(--accent-gold);
+      background: rgba(20, 16, 29, 0.96);
+      color: #ffffff;
+      z-index: 5;
+    }
+
+    .map-marker.active {
+      border-color: rgba(var(--accent-1-rgb), 0.9);
+      background: rgba(var(--accent-1-rgb), 0.26);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(var(--accent-1-rgb), 0.28), 0 8px 22px rgba(0, 0, 0, 0.65);
+      z-index: 6;
+    }
+
+    .map-marker-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 8px var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .map-marker.active .map-marker-dot {
+      background: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+    }
+
+    .map-marker-count {
+      color: var(--accent-gold);
+      font-size: 0.66rem;
+      opacity: 0.92;
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(11, 9, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .map-ctrl-btn {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .map-ctrl-btn:hover {
+      background: rgba(var(--accent-1-rgb), 0.2);
+      border-color: rgba(var(--accent-1-rgb), 0.55);
+      color: #ffffff;
+    }
+
+    .map-ctrl-btn.accent {
+      color: var(--accent-gold);
+      border-color: rgba(var(--accent-gold-rgb), 0.34);
+      background: rgba(var(--accent-gold-rgb), 0.1);
+    }
+
+    .map-ctrl-btn.accent:hover {
+      background: rgba(var(--accent-gold-rgb), 0.22);
+      border-color: rgba(var(--accent-gold-rgb), 0.6);
+      color: #ffffff;
+    }
+
+    .map-hint-chip {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 6;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      background: rgba(11, 9, 16, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      pointer-events: none;
+    }
+
+    .map-regions-bar {
+      padding: 16px 18px 18px;
+      background: rgba(11, 9, 16, 0.62);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .map-pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .region-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.16s ease;
+    }
+
+    .region-pill:hover {
+      color: #ffffff;
+      border-color: rgba(var(--accent-gold-rgb), 0.45);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .region-pill.active {
+      color: #ffffff;
+      background: rgba(var(--accent-1-rgb), 0.2);
+      border-color: rgba(var(--accent-1-rgb), 0.6);
+      box-shadow: 0 4px 16px -6px rgba(var(--accent-1-rgb), 0.65);
+    }
+
+    .region-detail-box {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+    }
+
+    .region-detail-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 220px;
+      flex: 1;
+    }
+
+    .region-detail-title {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .region-detail-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .subarea-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .subarea-chip {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(var(--accent-gold-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-gold-rgb), 0.28);
+      color: var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       7B. V5.8.2 CHANGELOG SECTION
+       ========================================================================== */
+    .changelog-shell {
+      padding: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 22px 60px -24px rgba(0, 0, 0, 0.72);
+    }
+
+    .changelog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .changelog-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .changelog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .changelog-card {
+      padding: 20px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .changelog-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .changelog-card h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .changelog-badge {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(var(--accent-1-rgb), 0.15);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.36);
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .changelog-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .changelog-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .changelog-list .bullet {
+      color: var(--accent-1);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6. INTERACTIVE SOLSTICE v5.8.2 SIMULATOR
+       ========================================================================== */
+    .app-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0d0a12;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 34px 90px -24px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(var(--accent-1-rgb), 0.18);
+      position: relative;
+    }
+
+    .app-titlebar {
+      min-height: 50px;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f0b15;
       border-bottom: 1px solid var(--border-subtle);
       user-select: none;
     }
@@ -592,12 +1010,12 @@
 
     .titlebar-label {
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.03em;
     }
 
     .titlebar-sub {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
       display: none;
     }
@@ -605,143 +1023,569 @@
     .titlebar-controls {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .format-switch {
       display: inline-flex;
-      background: #0a0810;
+      background: #09070e;
       border: 1px solid var(--border-subtle);
-      border-radius: 10px;
+      border-radius: 999px;
       padding: 3px;
       gap: 3px;
     }
 
     .fmt-btn {
-      padding: 6px 11px;
-      border-radius: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
       font-family: var(--font-mono);
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 600;
       color: var(--text-muted);
       transition: background 0.18s ease, color 0.18s ease;
     }
 
     .fmt-btn.active {
-      background: var(--accent-1);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #ffffff;
       box-shadow: 0 4px 12px -4px rgba(var(--accent-1-rgb), 0.75);
+    }
+
+    .sol-lang-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .sol-lang-pill:hover {
+      border-color: rgba(var(--accent-gold-rgb), 0.45);
+      color: #ffffff;
     }
 
     .win-dots {
       display: none;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
       font-family: var(--font-mono);
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
-    .app-workspace {
+    /* 3-Column Solstice App Shell */
+    .sol-workspace {
       display: grid;
       grid-template-columns: 1fr;
+      position: relative;
+      background:
+        radial-gradient(ellipse 62% 36% at 32% 0%, rgba(var(--accent-1-rgb), 0.15) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 32% at 45% 100%, rgba(var(--accent-2-rgb), 0.16) 0%, transparent 70%),
+        #0b0910;
     }
 
-    /* Simulator Sidebar */
-    .app-sidebar {
-      padding: 18px;
+    /* Left Navigation Rail */
+    .sol-nav {
+      padding: 14px 10px;
       border-bottom: 1px solid var(--border-subtle);
-      background: rgba(11, 9, 16, 0.45);
+      background: rgba(9, 7, 14, 0.78);
       display: flex;
       flex-direction: column;
-      gap: 15px;
+      gap: 14px;
     }
 
-    .side-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .side-label {
+    .sol-nav-section-label {
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
       color: var(--text-muted);
+      padding: 0 8px 6px;
     }
 
-    .combo-btn {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--accent-gold);
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: rgba(var(--accent-gold-rgb), 0.12);
-      border: 1px solid rgba(var(--accent-gold-rgb), 0.34);
-      transition: background 0.18s ease;
-    }
-
-    .combo-btn:hover {
-      background: rgba(var(--accent-gold-rgb), 0.22);
-    }
-
-    .target-list {
+    .sol-nav-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 3px;
     }
 
-    .target-row {
+    .sol-nav-btn {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      transition: background 0.16s ease, border-color 0.16s ease;
-    }
-
-    .target-row:hover {
-      background: rgba(255, 255, 255, 0.055);
-      border-color: rgba(255, 255, 255, 0.13);
-    }
-
-    .target-row.active {
-      background: rgba(var(--accent-1-rgb), 0.15);
-      border-color: rgba(var(--accent-1-rgb), 0.5);
-    }
-
-    .target-main {
-      flex: 1;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
       text-align: left;
+    }
+
+    .sol-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+
+    .sol-nav-btn.active {
+      background: linear-gradient(90deg, rgba(var(--accent-1-rgb), 0.22) 0%, rgba(var(--accent-2-rgb), 0.12) 100%);
+      border-color: rgba(var(--accent-1-rgb), 0.55);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 0 0 18px -10px rgba(var(--accent-1-rgb), 0.8);
+    }
+
+    .sol-nav-btn-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       min-width: 0;
     }
 
-    .target-name {
-      font-size: 0.83rem;
-      font-weight: 600;
+    .sol-nav-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 0.7rem;
+      color: var(--accent-gold);
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+
+    .sol-nav-btn.active .sol-nav-icon {
+      background: rgba(var(--accent-1-rgb), 0.25);
       color: #ffffff;
+    }
+
+    .sol-nav-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .sol-queue-badge {
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      color: #ffffff;
+    }
+
+    .sol-region-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sol-region-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sol-region-row:hover {
+      background: rgba(255, 255, 255, 0.045);
+      color: #ffffff;
+    }
+
+    .sol-region-row.active {
+      background: rgba(var(--accent-1-rgb), 0.15);
+      color: #ffffff;
+    }
+
+    .sol-region-chev {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.16s ease;
+      margin-right: 4px;
+    }
+
+    .sol-region-group.expanded .sol-region-chev {
+      transform: rotate(90deg);
+      color: var(--accent-gold);
+    }
+
+    .sol-subarea-list {
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      padding: 2px 0 5px 22px;
+    }
+
+    .sol-region-group.expanded .sol-subarea-list {
+      display: flex;
+    }
+
+    .sol-subarea-btn {
+      text-align: left;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      border-left: 1px solid rgba(var(--accent-gold-rgb), 0.25);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .sol-subarea-btn:hover {
+      color: var(--accent-gold);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    /* Center Farming Queue & Browse Stage */
+    .sol-main {
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .sol-main-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sol-main-head-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .sol-head-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(var(--accent-1-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-1-rgb), 0.42);
+      color: var(--accent-gold);
+      flex-shrink: 0;
+    }
+
+    .sol-head-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sol-head-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .sol-smooth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: rgba(var(--accent-2-rgb), 0.16);
+      border: 1px solid rgba(var(--accent-2-rgb), 0.45);
+      color: var(--accent-gold);
+      transition: all 0.16s ease;
+    }
+
+    .sol-smooth-pill.off {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    .sol-head-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .sol-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .sol-ghost-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .sol-ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(var(--accent-gold-rgb), 0.4);
+      color: #ffffff;
+    }
+
+    .sol-ghost-btn.active {
+      background: rgba(var(--accent-1-rgb), 0.18);
+      border-color: rgba(var(--accent-1-rgb), 0.5);
+      color: #ffffff;
+    }
+
+    /* Queue Rows (Matching Solstice v5.8.2 Reference) */
+    .sol-queue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sol-queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(22, 16, 28, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .sol-queue-item:hover {
+      border-color: rgba(var(--accent-1-rgb), 0.36);
+      background: rgba(28, 20, 36, 0.88);
+    }
+
+    .sol-item-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .sol-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .sol-item-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.2;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .target-meta {
+    .sol-item-cat {
       font-size: 0.7rem;
       color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sol-item-ctrls {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sol-sq-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sol-sq-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(var(--accent-gold-rgb), 0.45);
+      color: #ffffff;
+    }
+
+    .sol-sq-btn.danger:hover {
+      background: rgba(239, 68, 84, 0.22);
+      border-color: rgba(239, 68, 84, 0.55);
+      color: #fecdd3;
+    }
+
+    .sol-sq-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* Saved Loadouts Card */
+    .sol-loadouts-card {
+      padding: 15px 16px;
+      border-radius: 14px;
+      background: rgba(18, 13, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sol-loadouts-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .sol-loadouts-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sol-input {
+      flex: 1;
+      min-width: 170px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: #0a0810;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .sol-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .sol-input:focus {
+      border-color: rgba(var(--accent-gold-rgb), 0.55);
+    }
+
+    .sol-loadouts-empty {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .sol-loadout-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .sol-loadout-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(var(--accent-gold-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-gold-rgb), 0.3);
+      font-size: 0.73rem;
+      color: var(--accent-gold);
+    }
+
+    .sol-loadout-chip button {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .sol-loadout-chip button:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Browse Grid (Characters / Weapons / Enemies / Regions tabs) */
+    .sol-browse-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sol-catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .sol-catalog-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: rgba(22, 16, 28, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      transition: border-color 0.16s ease;
+    }
+
+    .sol-catalog-card:hover {
+      border-color: rgba(var(--accent-gold-rgb), 0.38);
+    }
+
+    .sol-catalog-card.queued {
+      border-color: rgba(var(--accent-1-rgb), 0.5);
+      background: rgba(var(--accent-1-rgb), 0.12);
     }
 
     .q-btn {
       padding: 5px 9px;
       border-radius: 7px;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       font-weight: 600;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.11);
@@ -761,213 +1605,101 @@
       color: var(--accent-gold);
     }
 
-    /* Queue Box */
-    .queue-box {
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .queue-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .queue-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 7px;
-      font-size: 0.72rem;
-      font-weight: 500;
-      background: rgba(var(--accent-1-rgb), 0.16);
-      border: 1px solid rgba(var(--accent-1-rgb), 0.36);
-      color: #ffffff;
-    }
-
-    .queue-chip button {
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-      padding: 0 2px;
-    }
-
-    .queue-chip button:hover {
-      color: #ffffff;
-    }
-
-    .dedup-banner {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      line-height: 1.45;
-      display: none;
-    }
-
-    .dedup-banner.saved {
-      display: block;
-      background: rgba(52, 211, 153, 0.11);
-      border: 1px solid rgba(52, 211, 153, 0.32);
-      color: #6ee7b7;
-    }
-
-    .dedup-banner.warn {
-      display: block;
-      background: rgba(245, 158, 11, 0.11);
-      border: 1px solid rgba(245, 158, 11, 0.32);
-      color: #fcd34d;
-    }
-
-    /* Toggle Controls */
-    .toggle-group {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      padding-top: 12px;
+    /* Right Panel: Combined Route Preview */
+    .sol-preview {
+      padding: 16px;
       border-top: 1px solid var(--border-subtle);
-    }
-
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .toggle-title {
-      font-size: 0.79rem;
-      font-weight: 600;
-    }
-
-    .toggle-desc {
-      font-size: 0.69rem;
-      color: var(--text-muted);
-    }
-
-    .switch {
-      position: relative;
-      width: 38px;
-      height: 21px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .slider {
-      position: absolute;
-      inset: 0;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      transition: background 0.2s ease;
-    }
-
-    .slider::before {
-      content: '';
-      position: absolute;
-      width: 15px;
-      height: 15px;
-      left: 3px;
-      top: 3px;
-      border-radius: 50%;
-      background: #ffffff;
-      transition: transform 0.2s ease;
-    }
-
-    .switch input:checked + .slider {
-      background: var(--accent-1);
-    }
-
-    .switch input:checked + .slider::before {
-      transform: translateX(17px);
-    }
-
-    .sim-actions {
+      background: rgba(15, 11, 21, 0.86);
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: auto;
-    }
-
-    .undo-btn {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      transition: all 0.18s ease;
-    }
-
-    .undo-btn:hover:not(:disabled) {
-      border-color: var(--accent-gold);
-      color: #ffffff;
-    }
-
-    .undo-btn:disabled {
-      opacity: 0.42;
-      cursor: not-allowed;
-    }
-
-    /* Simulator Main Stage */
-    .app-stage {
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: relative;
+      gap: 12px;
       min-width: 0;
     }
 
-    .stage-panel {
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-panel);
-      overflow: hidden;
-    }
-
-    .panel-bar {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border-subtle);
+    .sol-preview-head {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.76rem;
     }
 
-    .panel-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .sol-preview-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
     }
 
-    .panel-bar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
+    .sol-dedup-card {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
       font-size: 0.72rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .sol-dedup-card.show {
+      display: block;
+    }
+
+    .sol-dedup-card.warn {
+      background: rgba(239, 68, 84, 0.12);
+      border-color: rgba(239, 68, 84, 0.42);
+      color: #fda4af;
+    }
+
+    .sol-dedup-card strong {
+      display: block;
+      margin-bottom: 2px;
+      color: #fde68a;
+    }
+
+    .sol-preview-panel {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #0a0810;
+      overflow: hidden;
+    }
+
+    .sol-preview-bar {
+      padding: 7px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    .sol-view-tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 2px;
+      border-radius: 7px;
+    }
+
+    .sol-view-tab {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sol-view-tab.active {
+      background: rgba(var(--accent-1-rgb), 0.24);
+      color: #ffffff;
     }
 
     .mini-tag {
       font-family: var(--font-mono);
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 600;
       padding: 2px 8px;
       border-radius: 6px;
@@ -977,9 +1709,9 @@
 
     .opt-tag {
       font-family: var(--font-mono);
-      font-size: 0.69rem;
+      font-size: 0.66rem;
       font-weight: 700;
-      padding: 2px 9px;
+      padding: 2px 8px;
       border-radius: 999px;
       background: rgba(var(--accent-2-rgb), 0.16);
       color: var(--accent-gold);
@@ -987,7 +1719,7 @@
 
     .canvas-wrap {
       width: 100%;
-      height: 230px;
+      height: 158px;
       position: relative;
     }
 
@@ -998,23 +1730,23 @@
     }
 
     .output-body {
-      padding: 14px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .folder-tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 5px;
     }
 
     .folder-tab {
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 5px 10px;
-      border-radius: 8px;
+      font-size: 0.66rem;
+      padding: 4px 8px;
+      border-radius: 7px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-subtle);
       color: var(--text-secondary);
@@ -1023,37 +1755,155 @@
 
     .folder-tab.active,
     .folder-tab:hover {
-      background: rgba(var(--accent-1-rgb), 0.16);
-      border-color: rgba(var(--accent-1-rgb), 0.45);
+      background: rgba(var(--accent-1-rgb), 0.18);
+      border-color: rgba(var(--accent-1-rgb), 0.48);
       color: #ffffff;
     }
 
     .code-preview {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      line-height: 1.6;
+      font-size: 0.69rem;
+      line-height: 1.55;
       color: #dbd6e8;
       background: rgba(0, 0, 0, 0.36);
       border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 8px;
+      padding: 9px;
       overflow-x: auto;
       white-space: pre;
-      max-height: 185px;
+      max-height: 146px;
+    }
+
+    /* Route Breakdown Cards (Point1 -> Point340) */
+    .sol-route-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 235px;
+      overflow-y: auto;
+    }
+
+    .sol-route-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .sol-route-card:hover,
+    .sol-route-card.active {
+      border-color: rgba(var(--accent-gold-rgb), 0.4);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .sol-route-name {
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .sol-route-sub {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sol-route-range {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sol-preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .sol-build-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      box-shadow: 0 10px 24px -8px rgba(var(--accent-1-rgb), 0.65);
+      transition: transform 0.16s ease, filter 0.18s ease;
+    }
+
+    .sol-build-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .sol-export-btn {
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .sol-export-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(var(--accent-gold-rgb), 0.45);
+    }
+
+    .undo-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      display: none;
+    }
+
+    .undo-btn.visible {
+      display: block;
+    }
+
+    .undo-btn:hover {
+      border-color: var(--accent-gold);
+      color: #ffffff;
     }
 
     .app-statusbar {
       min-height: 36px;
       padding: 6px 16px;
       border-top: 1px solid var(--border-subtle);
-      background: #100c18;
+      background: #0c0912;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       font-family: var(--font-mono);
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       color: var(--text-muted);
     }
 
@@ -1082,7 +1932,7 @@
     .sim-toast {
       position: absolute;
       right: 18px;
-      bottom: 18px;
+      bottom: 48px;
       max-width: 340px;
       padding: 12px 15px;
       border-radius: 13px;
@@ -1096,7 +1946,7 @@
       transform: translateY(12px);
       pointer-events: none;
       transition: opacity 0.24s ease, transform 0.24s ease;
-      z-index: 10;
+      z-index: 12;
     }
 
     .sim-toast.show {
@@ -1480,7 +2330,7 @@
         display: flex;
       }
       .canvas-wrap {
-        height: 255px;
+        height: 168px;
       }
     }
 
@@ -1489,6 +2339,9 @@
         grid-template-columns: repeat(2, 1fr);
       }
       .bento-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .changelog-grid {
         grid-template-columns: repeat(2, 1fr);
       }
       .footer-inner {
@@ -1501,19 +2354,23 @@
     }
 
     @media (min-width: 960px) {
-      .app-workspace {
-        grid-template-columns: 340px 1fr;
+      .sol-workspace {
+        grid-template-columns: 204px 1fr 352px;
       }
-      .app-sidebar {
+      .sol-nav {
         border-bottom: none;
         border-right: 1px solid var(--border-subtle);
+      }
+      .sol-preview {
+        border-top: none;
+        border-left: 1px solid var(--border-subtle);
       }
       .bento-grid {
         grid-template-columns: repeat(3, 1fr);
       }
     }
 
-    @media (min-width: 1060px) {
+    @media (min-width: 1120px) {
       .nav-links,
       .reset-badge,
       .nav-desktop-only {
@@ -1548,14 +2405,15 @@
           src="data:image/webp;base64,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"
           alt="Solstice"
         />
-        <span class="ver-pill" data-version-badge>v5.8.1</span>
+        <span class="ver-pill" data-version-badge>v5.8.2</span>
       </a>
 
       <!-- Center Navigation -->
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#features">Features</a>
+        <a href="#map-preview">Map Preview</a>
         <a href="#simulator">Simulator</a>
-        <a href="#formats">Output Formats</a>
+        <a href="#features">Features</a>
+        <a href="#changelog">Changelog</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -1598,9 +2456,10 @@
     <!-- Mobile Navigation Drawer -->
     <div id="mobileDrawer" class="mobile-drawer">
       <div class="mobile-nav-list">
-        <a href="#features" data-mobile-link>Features</a>
+        <a href="#map-preview" data-mobile-link>Map Preview</a>
         <a href="#simulator" data-mobile-link>Simulator</a>
-        <a href="#formats" data-mobile-link>Output Formats</a>
+        <a href="#features" data-mobile-link>Features</a>
+        <a href="#changelog" data-mobile-link>Changelog</a>
         <a href="#pricing" data-mobile-link>Pricing</a>
         <a href="#faq" data-mobile-link>FAQ</a>
       </div>
@@ -1639,7 +2498,7 @@
       <div class="container">
         <div class="eyebrow">
           <span class="status-pulse"></span>
-          WINDOWS PORTABLE · UNICORE &amp; ANTIADDICT · v5.8.1
+          WINDOWS PORTABLE · AUTO-UPDATER · v5.8.2
         </div>
 
         <h1 class="hero-title">
@@ -1648,10 +2507,9 @@
         </h1>
 
         <p class="hero-sub">
-          Pick a character, weapon, or region. Solstice stacks the required mob &amp; specialty routes,
-          deduplicates shared drops, smooths the travel path, and outputs straight to
-          <code class="inline-code">Unicore (waypoints.json)</code> or
-          <code class="inline-code">AntiAddict (TP_1.json item folders)</code>.
+          Pick a character, weapon, enemy, or region up through <strong>7.2 Novokitezhgrad</strong>.
+          Solstice stacks routes across expandable sub-areas, deduplicates shared drops, smooths travel paths,
+          stays current with a built-in auto-updater, and speaks <strong>11 languages</strong>.
         </p>
 
         <div class="hero-ctas">
@@ -1674,35 +2532,104 @@
         <!-- Core Metrics Strip -->
         <div class="stats-grid">
           <div class="card stat-card">
-            <div class="stat-val">640+</div>
-            <div class="stat-label">Built-In Routes</div>
+            <div class="stat-val">567</div>
+            <div class="stat-label">TP Pack Routes</div>
           </div>
           <div class="card stat-card">
-            <div class="stat-val">75,161</div>
+            <div class="stat-val">76,479</div>
             <div class="stat-label">Verified Waypoints</div>
           </div>
           <div class="card stat-card">
-            <div class="stat-val">123</div>
-            <div class="stat-label">Characters Supported</div>
+            <div class="stat-val">11</div>
+            <div class="stat-label">Languages (100%)</div>
           </div>
           <div class="card stat-card">
-            <div class="stat-val gold">2 Formats</div>
-            <div class="stat-label">Unicore &amp; AntiAddict</div>
+            <div class="stat-val gold">Up to 7.2</div>
+            <div class="stat-label">Novokitezhgrad Ready</div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         INTERACTIVE ROUTE & OUTPUT SIMULATOR
+         INTERACTIVE MAP & APP PREVIEW (v5.8.2)
+         ====================================================================== -->
+    <section id="map-preview" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">INTERACTIVE MAP PREVIEW · v5.8.2</span>
+          <h2 class="section-title">Explore Teyvat Coverage &amp; Sub-Areas</h2>
+          <p class="section-sub">
+            Scroll to zoom toward your cursor, drag to pan across the full Teyvat map up through 7.2 Novokitezhgrad, or click any region marker or pill below to preview routes and expandable sub-areas.
+          </p>
+        </div>
+
+        <div class="map-frame">
+          <div class="map-toolbar">
+            <div class="titlebar-left">
+              <span class="status-pulse"></span>
+              <span class="titlebar-label">Solstice v5.8.2 · Teyvat Map Preview</span>
+              <span class="titlebar-sub">· 567 routes · 76,479 waypoints</span>
+            </div>
+            <div class="map-toolbar-meta">
+              <span class="map-zoom-badge" id="mapZoomReadout">100%</span>
+            </div>
+          </div>
+
+          <div id="mapViewport" class="map-viewport" aria-label="Interactive Teyvat Map Preview">
+            <div id="mapStage" class="map-stage">
+              <img
+                id="mapPreviewImg"
+                class="map-preview-img"
+                src="./assets/teyvat-map.png"
+                width="1024"
+                height="890"
+                alt="Teyvat Interactive Map covering Mondstadt through 7.2 Novokitezhgrad"
+                draggable="false"
+              />
+              <svg id="mapRouteOverlay" class="map-route-svg" viewBox="0 0 1024 890" aria-hidden="true"></svg>
+              <div id="mapMarkersLayer" class="map-markers-layer"></div>
+            </div>
+
+            <div class="map-hint-chip" id="mapHintChip">Scroll to zoom · Drag to pan · Click any region</div>
+
+            <div class="map-controls" role="group" aria-label="Map zoom controls">
+              <button type="button" id="mapZoomInBtn" class="map-ctrl-btn" title="Zoom In" aria-label="Zoom in">+</button>
+              <button type="button" id="mapZoomOutBtn" class="map-ctrl-btn" title="Zoom Out" aria-label="Zoom out">&minus;</button>
+              <button type="button" id="mapToggleMarkersBtn" class="map-ctrl-btn accent" title="Toggle map markers & route overlay">Pins: ON</button>
+              <button type="button" id="mapResetBtn" class="map-ctrl-btn" title="Reset view to fit">Fit / Reset</button>
+            </div>
+          </div>
+
+          <div class="map-regions-bar">
+            <div class="map-pill-list" id="mapRegionPills" role="tablist" aria-label="Region coverage preview"></div>
+            <div class="region-detail-box" id="regionDetailBox">
+              <div class="region-detail-main">
+                <div class="region-detail-title">
+                  <span id="regionDetailName">All Teyvat Regions (Up to 7.2)</span>
+                  <span id="regionDetailTag" class="mini-tag">567 routes · 76,479 waypoints</span>
+                </div>
+                <div id="regionDetailDesc" class="region-detail-desc">
+                  Full TP Pack overhaul covering Mondstadt through Snezhnaya (7.1), 7.2 Novokitezhgrad, Pyroculus, Artifact Routes, and Mass Farm routes.
+                </div>
+              </div>
+              <div id="regionSubareaChips" class="subarea-chips"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERACTIVE SOLSTICE v5.8.2 SIMULATOR
          ====================================================================== -->
     <section id="simulator" class="section reveal">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">INTERACTIVE SIMULATOR</span>
-          <h2 class="section-title">Inspect Output Formats &amp; Path Smoothing Live</h2>
+          <h2 class="section-title">Experience the Solstice v5.8.2 Workspace Live</h2>
           <p class="section-sub">
-            Switch between Unicore and AntiAddict, queue overlapping targets like Mavuika + Xilonen to test Smart Mode deduplication, and toggle Nearest-Neighbor path smoothing.
+            Reorder your Farming Queue, save daily Loadout presets, browse Characters, Weapons, Enemies &amp; expandable Region sub-areas, test Smart Mode deduplication, and inspect Unicore or AntiAddict outputs.
           </p>
         </div>
 
@@ -1711,15 +2638,23 @@
           <div class="app-titlebar">
             <div class="titlebar-left">
               <span class="status-pulse"></span>
-              <span class="titlebar-label">Solstice v5.8.1</span>
-              <span class="titlebar-sub">· Route Pipeline Preview</span>
+              <span class="titlebar-label">Solstice v5.8.2</span>
+              <span class="titlebar-sub">· By: Exodus</span>
             </div>
 
             <div class="titlebar-controls">
               <div class="format-switch" role="tablist" aria-label="Output Format">
-                <button id="fmtUnicore" type="button" class="fmt-btn active" role="tab" aria-selected="true">Unicore: waypoints.json</button>
-                <button id="fmtAntiAddict" type="button" class="fmt-btn" role="tab" aria-selected="false">AntiAddict: Item-Sorted TP Folders</button>
+                <button id="fmtUnicore" type="button" class="fmt-btn active" role="tab" aria-selected="true">Unicore</button>
+                <button id="fmtAntiAddict" type="button" class="fmt-btn" role="tab" aria-selected="false">AntiAddict</button>
               </div>
+
+              <button id="simSmartToggleBtn" type="button" class="sol-lang-pill" title="Toggle Smart Mode route deduplication">
+                <span style="color:var(--accent-gold);">✓</span> Smart Mode: ON
+              </button>
+
+              <button id="simLangBtn" type="button" class="sol-lang-pill" title="Cycle 11 supported languages">
+                🌐 <span id="simLangLabel">EN · English</span>
+              </button>
 
               <div class="theme-switcher" title="Preview Theme Presets">
                 <button type="button" class="theme-dot active" data-theme="crimson" style="background:linear-gradient(135deg,#ef4454,#f59e0b);color:#ef4454;" aria-label="Solstice Crimson"></button>
@@ -1736,132 +2671,199 @@
             </div>
           </div>
 
-          <!-- Workspace Grid -->
-          <div class="app-workspace">
-            <!-- Sidebar: Targets, Queue & Options -->
-            <aside class="app-sidebar">
+          <!-- 3-Column Solstice App Workspace -->
+          <div class="sol-workspace">
+            <!-- Left Sidebar: Arsenal & Builder + Expandable Regions -->
+            <aside class="sol-nav" aria-label="Solstice Sidebar Navigation">
               <div>
-                <div class="side-head" style="margin-bottom:10px;">
-                  <span class="side-label">Select Targets</span>
-                  <button id="demoDedupBtn" type="button" class="combo-btn" title="Queue Mavuika + Xilonen to see live deduplication">
-                    + Demo Mavuika + Xilonen
+                <div class="sol-nav-section-label">Arsenal &amp; Builder</div>
+                <div class="sol-nav-list" id="solNavArsenal">
+                  <button type="button" class="sol-nav-btn" data-sim-tab="characters">
+                    <span class="sol-nav-btn-left">
+                      <span class="sol-nav-icon" aria-hidden="true">✦</span>
+                      <span>Characters</span>
+                    </span>
+                    <span class="sol-nav-count">123</span>
+                  </button>
+                  <button type="button" class="sol-nav-btn" data-sim-tab="weapons">
+                    <span class="sol-nav-btn-left">
+                      <span class="sol-nav-icon" aria-hidden="true">⚔</span>
+                      <span>Weapons</span>
+                    </span>
+                    <span class="sol-nav-count">254</span>
+                  </button>
+                  <button type="button" class="sol-nav-btn" data-sim-tab="enemies">
+                    <span class="sol-nav-btn-left">
+                      <span class="sol-nav-icon" aria-hidden="true">◈</span>
+                      <span>Enemies</span>
+                    </span>
+                    <span class="sol-nav-count">333</span>
+                  </button>
+                  <button type="button" class="sol-nav-btn active" data-sim-tab="queue">
+                    <span class="sol-nav-btn-left">
+                      <span class="sol-nav-icon" aria-hidden="true">≡</span>
+                      <span>Farming Queue</span>
+                    </span>
+                    <span id="navQueueBadge" class="sol-queue-badge">5</span>
                   </button>
                 </div>
-                <div id="targetList" class="target-list"></div>
               </div>
 
-              <!-- Farming Queue -->
-              <div class="queue-box">
-                <div class="side-head">
-                  <span class="side-label">Active Queue (<span id="queueCount">1</span>)</span>
-                  <button id="clearQueueBtn" type="button" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted);">Reset</button>
-                </div>
-                <div id="queueChips" class="queue-chips"></div>
-                <div id="dedupBanner" class="dedup-banner"></div>
-              </div>
-
-              <!-- Pipeline Toggles -->
-              <div class="toggle-group">
-                <label class="toggle-row">
-                  <div>
-                    <div class="toggle-title">Smart Mode</div>
-                    <div class="toggle-desc">Deduplicate shared mob &amp; drop routes</div>
-                  </div>
-                  <span class="switch">
-                    <input id="optSmartMode" type="checkbox" checked />
-                    <span class="slider"></span>
-                  </span>
-                </label>
-
-                <label class="toggle-row">
-                  <div>
-                    <div class="toggle-title">Include Local Specialties</div>
-                    <div class="toggle-desc">Append regional flowers &amp; ores</div>
-                  </div>
-                  <span class="switch">
-                    <input id="optSpecialties" type="checkbox" checked />
-                    <span class="slider"></span>
-                  </span>
-                </label>
-
-                <label class="toggle-row">
-                  <div>
-                    <div class="toggle-title">Smooth Route Optimizer</div>
-                    <div class="toggle-desc">Nearest-Neighbor (X, Z) reordering</div>
-                  </div>
-                  <span class="switch">
-                    <input id="optSmooth" type="checkbox" checked />
-                    <span class="slider"></span>
-                  </span>
-                </label>
-              </div>
-
-              <!-- Action & Undo Buttons -->
-              <div class="sim-actions">
-                <button id="simRunBtn" type="button" class="btn btn-primary" style="width:100%;">
-                  <span id="simRunLabel">Write Unicore waypoints.json</span>
-                </button>
-                <button id="simUndoBtn" type="button" class="undo-btn" disabled>
-                  ↺ Undo from waypoints.bak.json (Run swap first)
-                </button>
+              <div>
+                <div class="sol-nav-section-label">Regions · Route Pack</div>
+                <div class="sol-nav-list" id="solRegionTree"></div>
               </div>
             </aside>
 
-            <!-- Main Stage: Canvas Route Preview & Output Inspector -->
-            <div class="app-stage">
-              <div class="stage-panel">
-                <div class="panel-bar">
-                  <div class="panel-bar-left">
-                    <strong id="canvasTitle">Mavuika — Smoothed Path</strong>
-                    <span id="canvasPts" class="mini-tag">416 pts</span>
-                    <span id="canvasRoutes" class="mini-tag">2 routes</span>
+            <!-- Center Panel: Farming Queue & Loadouts (or Browse Catalog) -->
+            <div class="sol-main">
+              <!-- Queue View -->
+              <div id="solQueueView" style="display:flex;flex-direction:column;gap:16px;">
+                <div class="sol-main-head">
+                  <div class="sol-main-head-left">
+                    <div class="sol-head-icon" aria-hidden="true">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="15" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/><line x1="19" y1="15" x2="19" y2="21"/><line x1="16" y1="18" x2="22" y2="18"/></svg>
+                    </div>
+                    <div>
+                      <div class="sol-head-title-row">
+                        <h3 class="sol-head-title">Farming Queue &amp; Loadouts</h3>
+                        <button id="solSmoothPill" type="button" class="sol-smooth-pill" title="Toggle Nearest-Neighbor route smoothing">
+                          ✓ Smooth Route ON
+                        </button>
+                      </div>
+                      <p class="sol-head-sub">Combine characters, weapons &amp; regions, save daily loadouts, or export to share.</p>
+                    </div>
                   </div>
-                  <div class="panel-bar-right">
-                    <span style="color:var(--text-muted);">Travel: <strong id="canvasDist" style="color:#fff;">3,420m</strong></span>
-                    <span id="canvasOptBadge" class="opt-tag">-62% saved</span>
+
+                  <div class="sol-head-actions">
+                    <button id="solBrowseAddBtn" type="button" class="sol-ghost-btn">+ Add Target</button>
+                    <button id="clearQueueBtn" type="button" class="sol-ghost-btn">Clear Queue</button>
                   </div>
                 </div>
-                <div class="canvas-wrap">
-                  <canvas id="routeCanvas"></canvas>
+
+                <!-- Queued Targets List -->
+                <div id="solQueueList" class="sol-queue-list"></div>
+
+                <!-- Saved Loadouts (Daily Presets) -->
+                <div class="sol-loadouts-card">
+                  <div class="sol-loadouts-title">Saved Loadouts (Daily Presets)</div>
+                  <div class="sol-loadouts-row">
+                    <input
+                      id="solLoadoutInput"
+                      type="text"
+                      class="sol-input"
+                      placeholder="Preset name (e.g. Daily Mavuika + Varka)"
+                      aria-label="Loadout preset name"
+                    />
+                    <button id="solSaveLoadoutBtn" type="button" class="sol-ghost-btn">Save Current Queue</button>
+                  </div>
+                  <div id="solLoadoutsBody" class="sol-loadouts-empty">No saved loadouts yet.</div>
                 </div>
               </div>
 
-              <div class="stage-panel" style="flex:1;">
-                <div class="panel-bar">
-                  <div class="panel-bar-left">
-                    <span style="width:8px;height:8px;border-radius:50%;background:var(--accent-gold);display:inline-block;"></span>
-                    <strong id="outputTitle" style="font-family:var(--font-mono);font-size:0.75rem;">Unicore Output · waypoints.json</strong>
+              <!-- Catalog Browse View (Characters / Weapons / Enemies / Regions) -->
+              <div id="solBrowseView" style="display:none;flex-direction:column;gap:14px;">
+                <div class="sol-main-head">
+                  <div class="sol-main-head-left">
+                    <div class="sol-head-icon" aria-hidden="true">✦</div>
+                    <div>
+                      <div class="sol-head-title-row">
+                        <h3 id="solBrowseTitle" class="sol-head-title">Characters</h3>
+                        <span id="solBrowseBadge" class="mini-tag">123 built-in</span>
+                      </div>
+                      <p id="solBrowseSub" class="sol-head-sub">Click + Queue to stack any route directly into your Farming Queue.</p>
+                    </div>
                   </div>
-                  <span id="outputTag" class="mini-tag" style="color:#6ee7b7;background:rgba(52,211,153,0.11);border:1px solid rgba(52,211,153,0.28);">
-                    Auto-Backup: waypoints.bak.json
-                  </span>
+                  <div class="sol-head-actions">
+                    <button id="solBackToQueueBtn" type="button" class="sol-ghost-btn active">← Back to Queue (<span id="backQueueCount">5</span>)</button>
+                  </div>
                 </div>
-                <div class="output-body">
+
+                <div class="sol-browse-bar">
+                  <input
+                    id="solSearchInput"
+                    type="text"
+                    class="sol-input"
+                    placeholder="Filter by name, drop material, region, or alias..."
+                    aria-label="Search routes"
+                  />
+                </div>
+
+                <div id="solCatalogGrid" class="sol-catalog-grid"></div>
+              </div>
+            </div>
+
+            <!-- Right Panel: Combined Route Preview (NO Teyvat Map PNG) -->
+            <aside class="sol-preview" aria-label="Combined Route Preview">
+              <div class="sol-preview-head">
+                <span class="sol-preview-title">Combined Route Preview</span>
+                <span id="previewTotalPts" class="mini-tag" style="color:var(--accent-gold);">1,050 pts</span>
+              </div>
+
+              <!-- Live Smart Mode Deduplication Callout -->
+              <div id="dedupBanner" class="sol-dedup-card show"></div>
+
+              <!-- Path Optimizer / JSON Output Inspector (Pure Coordinate Canvas — No Map PNG) -->
+              <div class="sol-preview-panel">
+                <div class="sol-preview-bar">
+                  <div class="sol-view-tabs" role="tablist" aria-label="Inspector View">
+                    <button id="tabPathView" type="button" class="sol-view-tab active" role="tab" aria-selected="true">Path Optimizer</button>
+                    <button id="tabJsonView" type="button" class="sol-view-tab" role="tab" aria-selected="false">JSON Output</button>
+                  </div>
+                  <span id="canvasOptBadge" class="opt-tag">-62% dist</span>
+                </div>
+
+                <div id="panelPathView">
+                  <div class="canvas-wrap">
+                    <canvas id="routeCanvas"></canvas>
+                  </div>
+                </div>
+
+                <div id="panelJsonView" class="output-body" style="display:none;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <strong id="outputTitle" style="font-family:var(--font-mono);font-size:0.68rem;color:var(--text-secondary);">Unicore · waypoints.json</strong>
+                    <span id="outputTag" class="mini-tag" style="font-size:0.62rem;color:#6ee7b7;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.28);">waypoints.bak.json</span>
+                  </div>
                   <div id="folderTabs" class="folder-tabs" style="display:none;"></div>
                   <pre id="codePreview" class="code-preview"></pre>
                 </div>
               </div>
 
-              <!-- Simulator Feedback Toast -->
-              <div id="simToast" class="sim-toast" role="status" aria-live="polite">
-                <div class="toast-check">✓</div>
-                <div>
-                  <div id="toastTitle" class="toast-title">Route Updated</div>
-                  <div id="toastBody" class="toast-body">Wrote waypoints.json</div>
-                </div>
+              <!-- Combined Route Breakdown List (Point1 -> PointN) -->
+              <div id="solRouteCards" class="sol-route-cards"></div>
+
+              <!-- Build & Swap / Export Actions -->
+              <div class="sol-preview-actions">
+                <button id="simRunBtn" type="button" class="sol-build-btn">
+                  <span id="simRunLabel">Build &amp; Swap waypoints.json</span>
+                </button>
+                <button id="simExportBtn" type="button" class="sol-export-btn">Export .json</button>
+              </div>
+
+              <button id="simUndoBtn" type="button" class="undo-btn">
+                ↺ Undo from waypoints.bak.json
+              </button>
+            </aside>
+
+            <!-- Simulator Feedback Toast -->
+            <div id="simToast" class="sim-toast" role="status" aria-live="polite">
+              <div class="toast-check">✓</div>
+              <div>
+                <div id="toastTitle" class="toast-title">Route Updated</div>
+                <div id="toastBody" class="toast-body">Wrote waypoints.json</div>
               </div>
             </div>
           </div>
 
-          <!-- Status Bar -->
+          <!-- Bottom Status Bar -->
           <div class="app-statusbar">
             <div class="status-left">
               <span class="status-green"></span>
               <span id="statusPath" class="status-path">Unicore: C:\Games\Unicore\waypoints.json</span>
             </div>
-            <div style="display:flex;align-items:center;gap:14px;">
-              <span>Hotkeys: Ctrl+Alt+← / →</span>
-              <span style="color:var(--accent-gold);">Keygen.sh: Active</span>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span>Solstice v5.8.2 · By Exodus</span>
+              <span style="color:var(--accent-gold);">76,479 total points</span>
             </div>
           </div>
         </div>
@@ -1925,52 +2927,52 @@
     <section id="features" class="section reveal">
       <div class="container">
         <div class="section-head">
-          <span class="eyebrow">WHAT'S INSIDE v5.8.1</span>
+          <span class="eyebrow">WHAT'S INSIDE v5.8.2</span>
           <h2 class="section-title">Practical Route Tooling, Zero Manual Sorting</h2>
           <p class="section-sub">
-            Built as a standalone portable Windows desktop app with local offline data and instant route compilation.
+            Built as a standalone portable Windows desktop app with a built-in auto-updater, overhauled 7.2 TP pack, and instant route compilation.
           </p>
         </div>
 
         <div class="bento-grid">
           <div class="card feature-card">
             <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
+            <h3>Built-In Auto-Updater</h3>
+            <p>Stay up to date automatically with live download progress and clean restarts. Manage auto-checks or trigger manual updates anytime in <strong>Settings → App Updates</strong>.</p>
+          </div>
+
+          <div class="card feature-card">
+            <div class="feature-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
             </div>
-            <h3>640+ Built-In Routes &amp; 75,161 Waypoints</h3>
-            <p>Covers all 123 characters (including merged Traveler), weapons, enemies, and every region up through Nod-Krai &amp; Snezhnaya.</p>
+            <h3>TP Pack Overhaul (567 Routes · 76,479 Waypoints)</h3>
+            <p>Full coverage up to <strong>7.1</strong> (Mondstadt through Snezhnaya) plus <strong>7.2 Novokitezhgrad</strong>, <strong>Pyroculus</strong> (Ancient Sacred Mountain), <strong>Artifact Routes</strong>, and <strong>Mass Farm</strong> routes (Crab, Crystalfly, Fowl, Raw Meat).</p>
           </div>
 
           <div class="card feature-card">
             <div class="feature-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
             </div>
-            <h3>Dual Output Engine (Unicore &amp; AntiAddict)</h3>
-            <p>Switch formats in Settings. Writes <code class="inline-code">waypoints.json</code> (with automatic backup &amp; Undo) for Unicore, or item-sorted <code class="inline-code">TP_1.json</code> subfolders for AntiAddict.</p>
+            <h3>Expandable Region Sub-Areas</h3>
+            <p>Browse nested sub-areas cleanly under their main regions—including Dragonspine, Temple of Space, Windrest Peak, Chenyu Vale, Upper &amp; Underground Chasm, Enkanomiya, Sea of Bygone Eras, Ancient Sacred Mountain, Frost Moon, Dunann Deep, and Novokitezhgrad.</p>
           </div>
 
           <div class="card feature-card">
             <div class="feature-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             </div>
-            <h3>Smart Mode &amp; Multi-Target Queue</h3>
-            <p>Queue multiple characters and weapons (like Mavuika + Xilonen), save daily Loadout presets, and automatically deduplicate overlapping material routes.</p>
+            <h3>Smart Queue &amp; Overhauled Enemies Tab</h3>
+            <p>Region-qualified route names eliminate false duplicate warnings in Farming Queue, while the fixed <strong>Enemies</strong> tab shows real waypoint counts with official in-game naming and drop/alias search.</p>
           </div>
 
           <div class="card feature-card">
             <div class="feature-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
             </div>
-            <h3>Nearest-Neighbor Path Smoother</h3>
-            <p>Reorders waypoints by shortest <code class="inline-code">(X, Z)</code> distance so routes flow cleanly across the map without jumping back and forth.</p>
-          </div>
-
-          <div class="card feature-card">
-            <div class="feature-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
-            </div>
-            <h3>Offline Portable .exe &amp; Global Hotkeys</h3>
-            <p>All 256×256 portraits and route JSONs are bundled locally. Cycle starred favorites in-game with <code class="inline-code">Ctrl+Alt+← / →</code> and minimize quietly to the system tray.</p>
+            <h3>11 Languages (100% Translated) &amp; UI Polish</h3>
+            <p>Complete localization across 11 languages—including <strong>Vietnamese (Tiếng Việt)</strong>—alongside upgraded toolbar &amp; Wiki icons, Nearest-Neighbor path smoothing, and global hotkeys (<code class="inline-code">Ctrl+Alt+← / →</code>).</p>
           </div>
 
           <div class="card feature-card">
@@ -1979,6 +2981,78 @@
             </div>
             <h3>HWID-Locked Keygen.sh Licensing</h3>
             <p>Instant €1 lifetime license via Stripe or FunPay, automated Discord bot verification, and self-service PC deactivation whenever you switch hardware.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         V5.8.2 CHANGELOG
+         ====================================================================== -->
+    <section id="changelog" class="section reveal">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">RELEASE NOTES · v5.8.2</span>
+          <h2 class="section-title">What's New in Solstice v5.8.2</h2>
+          <p class="section-sub">
+            A major quality-of-life and route pack update featuring built-in auto-updates, 7.2 Novokitezhgrad coverage, nested sub-areas, and 11 fully translated languages.
+          </p>
+        </div>
+
+        <div class="changelog-shell">
+          <div class="changelog-header">
+            <div class="changelog-meta">
+              <span class="ver-pill">v5.8.2</span>
+              <strong style="font-size:1.05rem;">Auto-Updater, 7.2 TP Pack Overhaul &amp; Localization</strong>
+            </div>
+            <span class="mini-tag" style="color:var(--accent-gold);border:1px solid rgba(var(--accent-gold-rgb),0.32);background:rgba(var(--accent-gold-rgb),0.1);">567 routes · 76,479 waypoints</span>
+          </div>
+
+          <div class="changelog-grid">
+            <article class="changelog-card">
+              <div class="changelog-card-head">
+                <h3>Built-In Auto-Updater</h3>
+                <span class="changelog-badge">NEW</span>
+              </div>
+              <ul class="changelog-list">
+                <li><span class="bullet">›</span><span>Live download progress bar and clean restarts directly inside Solstice.</span></li>
+                <li><span class="bullet">›</span><span>Full automatic toggle and manual update checks available anytime in <strong>Settings → App Updates</strong>.</span></li>
+              </ul>
+            </article>
+
+            <article class="changelog-card">
+              <div class="changelog-card-head">
+                <h3>TP Pack Overhaul</h3>
+                <span class="changelog-badge">567 ROUTES</span>
+              </div>
+              <ul class="changelog-list">
+                <li><span class="bullet">›</span><span>Full region coverage through <strong>7.1</strong> (<em>Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, Natlan, Nod-Krai, Snezhnaya</em>) plus <strong>7.2 Novokitezhgrad</strong> — totaling <strong>76,479 waypoints</strong>.</span></li>
+                <li><span class="bullet">›</span><span>Added <strong>Pyroculus</strong> (<em>Ancient Sacred Mountain</em>), <strong>Artifact Routes</strong> (<em>Mondstadt &amp; Liyue, Inazuma, Sumeru</em>), and <strong>Mass Farm</strong> routes (<em>Crab, Crystalfly, Fowl, Raw Meat</em>).</span></li>
+              </ul>
+            </article>
+
+            <article class="changelog-card">
+              <div class="changelog-card-head">
+                <h3>Expandable Region Sub-Areas</h3>
+                <span class="changelog-badge">REGIONS</span>
+              </div>
+              <ul class="changelog-list">
+                <li><span class="bullet">›</span><span>Nested cleanly under their parent regions: <em>Dragonspine, Temple of Space, Windrest Peak, Chenyu Vale, The Upper Chasm, Underground Chasm</em>.</span></li>
+                <li><span class="bullet">›</span><span>Also includes <em>Enkanomiya, Sea of Bygone Eras, Ancient Sacred Mountain, Frost Moon, Dunann Deep,</em> and <em>Novokitezhgrad</em>.</span></li>
+              </ul>
+            </article>
+
+            <article class="changelog-card">
+              <div class="changelog-card-head">
+                <h3>Queue, Enemies &amp; Polish</h3>
+                <span class="changelog-badge">11 LANGUAGES</span>
+              </div>
+              <ul class="changelog-list">
+                <li><span class="bullet">›</span><span>Region-qualified route names eliminate false duplicate warnings when stacking routes in the Farming Queue.</span></li>
+                <li><span class="bullet">›</span><span>Fixed <strong>Enemies</strong> tab with real waypoint counts, official in-game naming, and drop/alias search.</span></li>
+                <li><span class="bullet">›</span><span><strong>11 Languages (100% Translated)</strong> including <strong>Vietnamese (Tiếng Việt)</strong>, plus upgraded toolbar &amp; Wiki icons.</span></li>
+              </ul>
+            </article>
           </div>
         </div>
       </div>
@@ -2000,10 +3074,10 @@
             </div>
 
             <ul class="pricing-perks">
-              <li><span class="ok">✓</span> 640+ built-in routes &amp; 75,161 waypoints</li>
-              <li><span class="ok">✓</span> Unicore &amp; AntiAddict dual output formats</li>
-              <li><span class="ok">✓</span> Smart Mode deduplication &amp; Loadout presets</li>
-              <li><span class="ok">✓</span> Portable offline Windows .exe &amp; global hotkeys</li>
+              <li><span class="ok">✓</span> 567 built-in routes &amp; 76,479 waypoints (up to 7.2)</li>
+              <li><span class="ok">✓</span> Built-in auto-updater with Settings → App Updates</li>
+              <li><span class="ok">✓</span> Expandable region sub-areas &amp; Smart Queue dedup</li>
+              <li><span class="ok">✓</span> 11 languages (100% translated, incl. Tiếng Việt)</li>
               <li><span class="ok">✓</span> HWID-locked Keygen.sh key + self-service reset</li>
               <li><span class="ok">✓</span> Discord bot verification &amp; future patch updates</li>
             </ul>
@@ -2083,12 +3157,24 @@
 
           <div class="card faq-item">
             <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How does the built-in Auto-Updater work?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="faq-panel">
+              <div class="faq-inner">
+                <p>Starting in <strong>v5.8.2</strong>, Solstice includes a built-in auto-updater with live download progress and clean restarts. You can enable or disable automatic checks or trigger a manual check anytime inside <strong>Settings → App Updates</strong>.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
               <span>Does Solstice work offline after activation?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
             <div class="faq-panel">
               <div class="faq-inner">
-                <p>Yes. All 640+ built-in routes, 75,161 waypoints, and 256×256 character/material portraits ship inside the portable Windows executable. Route stacking, deduplication, Nearest-Neighbor smoothing, and folder generation run completely locally.</p>
+                <p>Yes. All 567 built-in routes, 76,479 waypoints, and 256×256 character/material portraits ship inside the portable Windows executable. Route stacking, deduplication, Nearest-Neighbor smoothing, and folder generation run completely locally.</p>
               </div>
             </div>
           </div>
@@ -2120,13 +3206,14 @@
           src="data:image/webp;base64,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"
           alt="Solstice"
         />
-        <span class="ver-pill" data-footer-ver>v5.8.1</span>
+        <span class="ver-pill" data-footer-ver>v5.8.2</span>
       </div>
 
       <div class="footer-links">
-        <a href="#features">Features</a>
+        <a href="#map-preview">Map Preview</a>
         <a href="#simulator">Simulator</a>
-        <a href="#formats">Output Formats</a>
+        <a href="#features">Features</a>
+        <a href="#changelog">Changelog</a>
         <a href="#pricing">Pricing</a>
         <a href="#faq">FAQ</a>
         <a href="https://discord.gg/xpjQb2nctG" target="_blank" rel="noopener noreferrer" data-discord-link style="color:#a5b4fc;font-weight:600;">Discord</a>
@@ -2151,7 +3238,7 @@
         stripeUrl: 'https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07',
         funpayUrl: 'https://funpay.com/en/lots/offer?id=84139868',
         discordUrl: 'https://discord.gg/xpjQb2nctG',
-        version: '5.8.1',
+        version: '5.8.2',
       };
 
       // Bind version labels and live links cleanly from SITE_CONFIG
@@ -2228,6 +3315,9 @@
           dot.classList.toggle('active', dot.dataset.theme === name);
         });
         drawRouteCanvas(1);
+        if (typeof window.__refreshMapOverlay === 'function') {
+          window.__refreshMapOverlay();
+        }
       }
 
       document.querySelectorAll('.theme-dot').forEach((dot) => {
@@ -2300,108 +3390,346 @@
       });
 
       // =======================================================================
-      // 4. INTERACTIVE ROUTE & OUTPUT SIMULATOR
+      // 4. INTERACTIVE SOLSTICE v5.8.2 SIMULATOR (NO MAP PNG — PURE COORDINATE PREVIEW)
       // =======================================================================
-      const TARGETS = [
+      const SIM_LANGUAGES = [
+        'EN · English',
+        'VI · Tiếng Việt',
+        'RU · Русский',
+        'ZH · 简体中文',
+        'JA · 日本語',
+        'KO · 한국어',
+        'ES · Español',
+        'DE · Deutsch',
+        'FR · Français',
+        'PT · Português',
+        'ID · Indonesia',
+      ];
+      let simLangIdx = 0;
+
+      const SIM_REGION_TREE = [
+        { id: 'mondstadt', name: 'Mondstadt', count: 27, subareas: ['Dragonspine', 'Temple of Space', 'Windrest Peak'] },
+        { id: 'liyue', name: 'Liyue', count: 26, subareas: ['Chenyu Vale', 'The Upper Chasm', 'Underground Chasm'] },
+        { id: 'inazuma', name: 'Inazuma', count: 30, subareas: ['Enkanomiya'] },
+        { id: 'sumeru', name: 'Sumeru', count: 20, subareas: [] },
+        { id: 'fontaine', name: 'Fontaine', count: 26, subareas: ['Sea of Bygone Eras'] },
+        { id: 'natlan', name: 'Natlan', count: 21, subareas: ['Ancient Sacred Mountain'] },
+        { id: 'nodkrai', name: 'Nod-Krai', count: 23, subareas: ['Frost Moon', 'Dunann Deep'] },
+        { id: 'snezhnaya', name: 'Snezhnaya', count: 15, subareas: ['Novokitezhgrad (7.2)'] },
+        { id: 'worldfarming', name: 'World Farming', count: 300, subareas: ['Artifact Routes', 'Mass Farm'] },
+      ];
+
+      const SIM_CATALOG = [
+        // Characters (default 5 match reference showcase)
         {
           id: 'mavuika',
           name: 'Mavuika',
-          sub: 'Pyro · Natlan',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'MV',
+          color: 'linear-gradient(135deg,#ef4444,#f59e0b)',
+          aliases: 'pyro natlan whistle sauroform',
           seed: 17,
-          specialty: { id: 'purpurbloom', name: 'Withering Purpurbloom', count: 76, sample: [-581.88, 229.174, 9140.37] },
-          mob: { id: 'wooden_whistle', name: "Sentry's Wooden Whistle", count: 340, sample: [1860.92, 200.4, 15176.27] },
+          route: { id: 'sauroform', name: 'Sauroform Tribal Warriors', count: 340, sample: [1860.92, 200.4, 15176.27] },
         },
         {
           id: 'xilonen',
           name: 'Xilonen',
-          sub: 'Geo · Natlan',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'XL',
+          color: 'linear-gradient(135deg,#eab308,#d97706)',
+          aliases: 'geo natlan whistle sauroform',
           seed: 31,
-          specialty: { id: 'brilliant_chrys', name: 'Brilliant Chrysanthemum', count: 71, sample: [1422.55, 268.12, 10844.19] },
-          mob: { id: 'wooden_whistle', name: "Sentry's Wooden Whistle", count: 340, sample: [1860.92, 200.4, 15176.27] },
+          route: { id: 'sauroform', name: 'Sauroform Tribal Warriors', count: 340, sample: [1860.92, 200.4, 15176.27] },
         },
         {
           id: 'furina',
           name: 'Furina',
-          sub: 'Hydro · Fontaine',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'FR',
+          color: 'linear-gradient(135deg,#3b82f6,#06b6d4)',
+          aliases: 'hydro fontaine nectar whopperflower',
           seed: 47,
-          specialty: { id: 'lakelight_lily', name: 'Lakelight Lily', count: 78, sample: [3210.42, 412.66, 3788.14] },
-          mob: { id: 'whopperflower_nectar', name: 'Whopperflower Nectar', count: 298, sample: [2844.19, 310.85, 4291.77] },
+          route: { id: 'whopperflower', name: 'Whopperflower', count: 234, sample: [2844.19, 310.85, 4291.77] },
         },
         {
           id: 'varka',
           name: 'Varka',
-          sub: 'Anemo · Mondstadt',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'VK',
+          color: 'linear-gradient(135deg,#10b981,#14b8a6)',
+          aliases: 'anemo mondstadt land cruiser wolfhook',
           seed: 61,
-          specialty: { id: 'wolfhook', name: 'Wolfhook', count: 54, sample: [-1942.4, 218.51, -124.88] },
-          mob: { id: 'damaged_mask', name: 'Damaged Mask', count: 412, sample: [-1510.22, 242.19, 412.6] },
+          route: { id: 'land_cruiser', name: 'Land Cruiser', count: 73, sample: [-1510.22, 242.19, 412.6] },
         },
         {
-          id: 'snezhnaya',
-          name: 'Snezhnaya 7.2 Chests',
-          sub: 'Region · Full Pack',
+          id: 'snezhnaya_chests',
+          name: 'Snezhnaya Chests',
+          category: 'Snezhnaya',
+          tab: 'regions',
+          regionId: 'snezhnaya',
+          badge: '7.2',
+          color: 'linear-gradient(135deg,#f59e0b,#b45309)',
+          aliases: 'snezhnaya novokitezhgrad 7.2 chests cryo',
           seed: 83,
-          specialty: { id: 'cryo_sigil', name: 'Cryo Sigil Cache', count: 112, sample: [9612.44, 241.92, 4512.11] },
-          mob: { id: 'snezh_chest', name: 'Chest', count: 879, sample: [9525.3349609375, 220.36605834960938, 4370.3544921875] },
+          route: { id: 'snezh_chests', name: 'Snezhnaya Chests', count: 403, sample: [9525.33, 220.36, 4370.35] },
+        },
+        {
+          id: 'citlali',
+          name: 'Citlali',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'CT',
+          color: 'linear-gradient(135deg,#a855f7,#ec4899)',
+          aliases: 'cryo natlan saurians fang',
+          seed: 29,
+          route: { id: 'natlan_saurians', name: 'Natlan Saurians', count: 286, sample: [1220.44, 215.8, 9821.12] },
+        },
+        {
+          id: 'columbina',
+          name: 'Columbina',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'CB',
+          color: 'linear-gradient(135deg,#6366f1,#a855f7)',
+          aliases: 'nod-krai snezhnaya slime condensate',
+          seed: 53,
+          route: { id: 'slime', name: 'Slime', count: 312, sample: [6410.18, 204.5, 5109.77] },
+        },
+        {
+          id: 'traveler',
+          name: 'Traveler',
+          category: 'Characters',
+          tab: 'characters',
+          badge: 'TR',
+          color: 'linear-gradient(135deg,#e4be78,#f59e0b)',
+          aliases: 'hilichurl samachurl mask scroll',
+          seed: 13,
+          route: { id: 'samachurl', name: 'Samachurl', count: 190, sample: [-1942.4, 218.51, -124.88] },
+        },
+        // Weapons
+        {
+          id: 'wolfs_gravestone',
+          name: "Wolf's Gravestone",
+          category: 'Weapons',
+          tab: 'weapons',
+          badge: 'WG',
+          color: 'linear-gradient(135deg,#dc2626,#7f1d1d)',
+          aliases: 'claymore mondstadt ruin grader samachurl',
+          seed: 71,
+          route: { id: 'ruin_grader', name: 'Ruin Grader', count: 118, sample: [-910.42, 260.11, -780.34] },
+        },
+        {
+          id: 'nocturnes_curtain',
+          name: "Nocturne's Curtain Call",
+          category: 'Weapons',
+          tab: 'weapons',
+          badge: 'NC',
+          color: 'linear-gradient(135deg,#2563eb,#7c3aed)',
+          aliases: 'catalyst nod-krai slime frosty',
+          seed: 79,
+          route: { id: 'slime', name: 'Slime', count: 312, sample: [6410.18, 204.5, 5109.77] },
+        },
+        // Enemies (real waypoint counts + official in-game naming & drop/alias search)
+        {
+          id: 'enemy_sauroform',
+          name: 'Sauroform Tribal Warriors',
+          category: 'Enemies · 340 pts',
+          tab: 'enemies',
+          badge: 'SW',
+          color: 'linear-gradient(135deg,#f97316,#b91c1c)',
+          aliases: 'sentry wooden whistle warrior metal golden whistle natlan',
+          seed: 19,
+          route: { id: 'sauroform', name: 'Sauroform Tribal Warriors', count: 340, sample: [1860.92, 200.4, 15176.27] },
+        },
+        {
+          id: 'enemy_whopperflower',
+          name: 'Whopperflower',
+          category: 'Enemies · 234 pts',
+          tab: 'enemies',
+          badge: 'WF',
+          color: 'linear-gradient(135deg,#0ea5e9,#2563eb)',
+          aliases: 'whopperflower nectar shimmering energy fontaine liyue',
+          seed: 43,
+          route: { id: 'whopperflower', name: 'Whopperflower', count: 234, sample: [2844.19, 310.85, 4291.77] },
+        },
+        {
+          id: 'enemy_land_cruiser',
+          name: 'Land Cruiser',
+          category: 'Enemies · 73 pts',
+          tab: 'enemies',
+          badge: 'LC',
+          color: 'linear-gradient(135deg,#0d9488,#047857)',
+          aliases: 'automaton gear mondstadt windrest peak snezhnaya',
+          seed: 67,
+          route: { id: 'land_cruiser', name: 'Land Cruiser', count: 73, sample: [-1510.22, 242.19, 412.6] },
+        },
+        {
+          id: 'enemy_ruin_grader',
+          name: 'Ruin Grader',
+          category: 'Enemies · 118 pts',
+          tab: 'enemies',
+          badge: 'RG',
+          color: 'linear-gradient(135deg,#64748b,#334155)',
+          aliases: 'chaos device circuit core dragonspine',
+          seed: 73,
+          route: { id: 'ruin_grader', name: 'Ruin Grader', count: 118, sample: [-910.42, 260.11, -780.34] },
+        },
+        // Regions & Sub-Areas
+        {
+          id: 'novokitezhgrad_72',
+          name: 'Novokitezhgrad (7.2)',
+          category: 'Snezhnaya · Sub-Area',
+          tab: 'regions',
+          regionId: 'snezhnaya',
+          badge: 'NK',
+          color: 'linear-gradient(135deg,#38bdf8,#6366f1)',
+          aliases: '7.2 snezhnaya novokitezhgrad chests cryo',
+          seed: 91,
+          route: { id: 'novo_72', name: 'Snezhnaya · Novokitezhgrad', count: 248, sample: [10412.6, 238.9, 5120.44] },
+        },
+        {
+          id: 'natlan_pyroculus',
+          name: 'Ancient Sacred Mountain · Pyroculus',
+          category: 'Natlan · Sub-Area',
+          tab: 'regions',
+          regionId: 'natlan',
+          badge: 'PY',
+          color: 'linear-gradient(135deg,#ef4444,#b91c1c)',
+          aliases: 'natlan pyroculus ancient sacred mountain oculus',
+          seed: 97,
+          route: { id: 'pyroculus_asm', name: 'Natlan · Pyroculus (ASM)', count: 108, sample: [1024.12, 312.4, 11420.88] },
+        },
+        {
+          id: 'mond_liyue_artifacts',
+          name: 'Artifact Routes · Mondstadt & Liyue',
+          category: 'World Farming · Artifacts',
+          tab: 'regions',
+          regionId: 'worldfarming',
+          badge: 'AF',
+          color: 'linear-gradient(135deg,#e4be78,#d97706)',
+          aliases: 'artifact fodder investigation mondstadt liyue inazuma sumeru',
+          seed: 103,
+          route: { id: 'artifact_ml', name: 'Mondstadt & Liyue · Artifacts', count: 146, sample: [-412.88, 224.1, 1480.2] },
+        },
+        {
+          id: 'mass_farm_crystalfly',
+          name: 'Mass Farm · Crystalfly & Crab',
+          category: 'World Farming · Mass Farm',
+          tab: 'regions',
+          regionId: 'worldfarming',
+          badge: 'MF',
+          color: 'linear-gradient(135deg,#22c55e,#15803d)',
+          aliases: 'mass farm crab crystalfly fowl raw meat crystal core',
+          seed: 109,
+          route: { id: 'mass_crystalfly', name: 'World Farming · Crystalfly', count: 164, sample: [3120.5, 290.15, 3810.4] },
+        },
+        {
+          id: 'nodkrai_frost_moon',
+          name: 'Frost Moon & Dunann Deep',
+          category: 'Nod-Krai · Sub-Area',
+          tab: 'regions',
+          regionId: 'nodkrai',
+          badge: 'FM',
+          color: 'linear-gradient(135deg,#06b6d4,#3b82f6)',
+          aliases: 'nod-krai frost moon dunann deep 7.1',
+          seed: 113,
+          route: { id: 'nodkrai_fm', name: 'Nod-Krai · Frost Moon', count: 192, sample: [-2410.7, 210.3, 6280.15] },
+        },
+        {
+          id: 'fontaine_bygone',
+          name: 'Sea of Bygone Eras',
+          category: 'Fontaine · Sub-Area',
+          tab: 'regions',
+          regionId: 'fontaine',
+          badge: 'SB',
+          color: 'linear-gradient(135deg,#0284c7,#1d4ed8)',
+          aliases: 'fontaine sea of bygone eras underwater',
+          seed: 121,
+          route: { id: 'fontaine_sbe', name: 'Fontaine · Sea of Bygone Eras', count: 134, sample: [3418.2, 180.5, 4912.6] },
         },
       ];
 
+      const DEFAULT_DEMO_QUEUE = ['mavuika', 'xilonen', 'furina', 'varka', 'snezhnaya_chests'];
+
       const simState = {
         format: 'unicore',        // 'unicore' | 'antiaddict'
-        queue: ['mavuika'],
+        activeTab: 'queue',       // 'queue' | 'characters' | 'weapons' | 'enemies' | 'regions'
+        regionFilter: null,
+        searchQuery: '',
+        inspectorView: 'path',    // 'path' | 'json'
+        queue: DEFAULT_DEMO_QUEUE.slice(),
+        expandedRegions: new Set(['snezhnaya']),
+        loadouts: [],
         smartMode: true,
-        includeSpecialties: true,
         smoothRoute: true,
-        selectedFolderIdx: 0,
+        selectedRouteIdx: 0,
         lastBackupLabel: null,
         currentAppliedLabel: null,
       };
 
-      // Resolve stacked routes with optional Smart Mode deduplication
-      function resolvePlan() {
-        const selectedTargets = simState.queue
-          .map((id) => TARGETS.find((t) => t.id === id))
-          .filter(Boolean);
+      function getCatalogItem(id) {
+        return SIM_CATALOG.find((item) => item.id === id);
+      }
 
+      // Resolve stacked routes with Smart Mode deduplication & cumulative Point1 -> PointN ranges
+      function resolvePlan() {
+        const selectedTargets = simState.queue.map(getCatalogItem).filter(Boolean);
         const routes = [];
-        const seen = new Map();
-        let duplicateRouteCount = 0;
-        let duplicatePointCount = 0;
-        const duplicateNames = new Set();
+        const seen = new Map(); // route.id -> first owner name
+        const skipped = [];
+        let cursor = 1;
 
         selectedTargets.forEach((t) => {
-          const items = simState.includeSpecialties ? [t.specialty, t.mob] : [t.mob];
-          items.forEach((item) => {
-            if (seen.has(item.id)) {
-              duplicateRouteCount += 1;
-              duplicatePointCount += item.count;
-              duplicateNames.add(item.name);
-              if (!simState.smartMode) {
-                routes.push({ ...item, labelSuffix: ` (${t.name})` });
-              }
-            } else {
-              seen.set(item.id, true);
-              routes.push({ ...item, labelSuffix: '' });
+          const item = t.route;
+          if (seen.has(item.id)) {
+            const owner = seen.get(item.id);
+            skipped.push({ routeName: item.name, skippedFor: t.name, includedBy: owner, count: item.count });
+            if (!simState.smartMode) {
+              const startPt = cursor;
+              const endPt = cursor + item.count - 1;
+              cursor = endPt + 1;
+              routes.push({
+                ...item,
+                forTarget: t.name,
+                labelSuffix: ` (${t.name})`,
+                startPt,
+                endPt,
+              });
             }
-          });
+          } else {
+            seen.set(item.id, t.name);
+            const startPt = cursor;
+            const endPt = cursor + item.count - 1;
+            cursor = endPt + 1;
+            routes.push({
+              ...item,
+              forTarget: t.name,
+              labelSuffix: '',
+              startPt,
+              endPt,
+            });
+          }
         });
 
         const totalPoints = routes.reduce((sum, r) => sum + r.count, 0);
         const seedSum = selectedTargets.reduce((sum, t) => sum + t.seed, 0);
-        const label = selectedTargets.map((t) => t.name).join(' + ');
+        const label = selectedTargets.map((t) => t.name).join(' + ') || 'Empty Queue';
 
         return {
           selectedTargets,
           routes,
+          skipped,
           totalPoints,
-          duplicateRouteCount,
-          duplicatePointCount,
-          duplicateNames: Array.from(duplicateNames),
           seedSum,
           label,
         };
       }
 
-      // Deterministic coordinate generator for the 2D (X, Z) canvas preview
+      // Deterministic 2D coordinate generator for pure obsidian canvas preview
       function generateNodes(seed, count) {
         let s = (seed * 9301 + 49297) % 233280;
         const rand = () => {
@@ -2449,18 +3777,17 @@
         return sum;
       }
 
-      // Animated Canvas Route Preview
+      // Animated Coordinate Path Canvas (No Teyvat Map PNG — Clean Obsidian Grid)
       let animFrameId = null;
       let animProgress = 1;
 
       function triggerCanvasAnimation() {
         if (animFrameId) cancelAnimationFrame(animFrameId);
         const startTime = performance.now();
-        const duration = 520;
+        const duration = 480;
 
         function tick(now) {
           const t = Math.min(1, (now - startTime) / duration);
-          // Ease-out cubic
           animProgress = 1 - Math.pow(1 - t, 3);
           drawRouteCanvas(animProgress);
           if (t < 1) {
@@ -2488,18 +3815,32 @@
         const h = rect.height;
         ctx.clearRect(0, 0, w, h);
 
-        // Coordinate grid
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        // Clean dark obsidian coordinate grid
+        ctx.fillStyle = '#09070e';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
         ctx.lineWidth = 1;
-        for (let x = 36; x < w; x += 36) {
+        for (let x = 28; x < w; x += 28) {
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
         }
-        for (let y = 36; y < h; y += 36) {
+        for (let y = 28; y < h; y += 28) {
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
 
         const plan = resolvePlan();
-        const nodeCount = Math.min(34, 14 + plan.routes.length * 4);
+        const optBadge = document.getElementById('canvasOptBadge');
+
+        if (!plan.routes.length) {
+          ctx.fillStyle = '#8a839b';
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('Queue empty — add targets to preview path', w / 2, h / 2);
+          if (optBadge) optBadge.textContent = '0 pts';
+          return;
+        }
+
+        const nodeCount = Math.min(32, 12 + plan.routes.length * 4);
         const rawNodes = generateNodes(plan.seedSum || 17, nodeCount);
         const smoothNodes = nearestNeighborOrder(rawNodes);
         const activeNodes = simState.smoothRoute ? smoothNodes : rawNodes;
@@ -2507,21 +3848,19 @@
         const rawDist = pathLength(rawNodes);
         const smoothDist = pathLength(smoothNodes);
         const savedPct = Math.max(0, Math.round((1 - smoothDist / rawDist) * 100));
-        const meters = Math.round((simState.smoothRoute ? smoothDist : rawDist) * 1450);
 
-        document.getElementById('canvasDist').textContent = `${meters.toLocaleString()}m`;
-        const optBadge = document.getElementById('canvasOptBadge');
-        if (simState.smoothRoute) {
-          optBadge.textContent = `-${savedPct}% distance`;
-          optBadge.style.background = `rgba(${activeTheme.accent2Rgb}, 0.16)`;
-          optBadge.style.color = activeTheme.gold;
-        } else {
-          optBadge.textContent = 'Unsorted Path';
-          optBadge.style.background = 'rgba(255, 255, 255, 0.07)';
-          optBadge.style.color = '#9ca3af';
+        if (optBadge) {
+          if (simState.smoothRoute) {
+            optBadge.textContent = `-${savedPct}% dist`;
+            optBadge.style.background = `rgba(${activeTheme.accent2Rgb}, 0.16)`;
+            optBadge.style.color = activeTheme.gold;
+          } else {
+            optBadge.textContent = 'Raw Order';
+            optBadge.style.background = 'rgba(255, 255, 255, 0.07)';
+            optBadge.style.color = '#9ca3af';
+          }
         }
 
-        // Progressive polyline drawing during transitions
         const totalSegs = activeNodes.length - 1;
         const drawnSegs = totalSegs * (typeof progress === 'number' ? progress : 1);
 
@@ -2543,19 +3882,18 @@
 
         if (simState.smoothRoute) {
           ctx.strokeStyle = activeTheme.accent1;
-          ctx.lineWidth = 2.3;
+          ctx.lineWidth = 2.2;
           ctx.shadowColor = activeTheme.accent1;
           ctx.shadowBlur = 9;
           ctx.setLineDash([]);
         } else {
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.3;
+          ctx.setLineDash([4, 4]);
         }
         ctx.stroke();
         ctx.restore();
 
-        // Draw waypoint dots
         activeNodes.forEach((pt, idx) => {
           const px = pt.x * w;
           const py = pt.y * h;
@@ -2563,19 +3901,123 @@
           const isEnd = idx === activeNodes.length - 1;
 
           ctx.beginPath();
-          ctx.arc(px, py, isStart || isEnd ? 5.2 : 3.1, 0, Math.PI * 2);
+          ctx.arc(px, py, isStart || isEnd ? 4.8 : 2.8, 0, Math.PI * 2);
           ctx.fillStyle = isStart ? activeTheme.gold : isEnd ? activeTheme.accent1 : '#ffffff';
           ctx.fill();
 
           if (isStart || isEnd) {
             ctx.beginPath();
-            ctx.arc(px, py, 10, 0, Math.PI * 2);
+            ctx.arc(px, py, 9, 0, Math.PI * 2);
             ctx.strokeStyle = isStart
               ? `rgba(${activeTheme.goldRgb}, 0.52)`
               : `rgba(${activeTheme.accent1Rgb}, 0.52)`;
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
           }
+        });
+      }
+
+      function renderRegionTree() {
+        const tree = document.getElementById('solRegionTree');
+        if (!tree) return;
+        tree.innerHTML = '';
+
+        SIM_REGION_TREE.forEach((reg) => {
+          const isExpanded = simState.expandedRegions.has(reg.id);
+          const group = document.createElement('div');
+          group.className = `sol-region-group${isExpanded ? ' expanded' : ''}`;
+
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = `sol-region-row${simState.activeTab === 'regions' && simState.regionFilter === reg.id ? ' active' : ''}`;
+          const hasSubs = reg.subareas.length > 0;
+          row.innerHTML = `
+            <span style="display:inline-flex;align-items:center;min-width:0;">
+              <span class="sol-region-chev" style="visibility:${hasSubs ? 'visible' : 'hidden'};">›</span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${reg.name}</span>
+            </span>
+            <span class="sol-nav-count">${reg.count}</span>
+          `;
+          row.addEventListener('click', () => {
+            if (hasSubs) {
+              if (simState.expandedRegions.has(reg.id)) {
+                simState.expandedRegions.delete(reg.id);
+              } else {
+                simState.expandedRegions.add(reg.id);
+              }
+            }
+            simState.activeTab = 'regions';
+            simState.regionFilter = reg.id;
+            simState.searchQuery = '';
+            renderSimulator(false);
+          });
+          group.appendChild(row);
+
+          if (hasSubs) {
+            const subList = document.createElement('div');
+            subList.className = 'sol-subarea-list';
+            reg.subareas.forEach((sa) => {
+              const saBtn = document.createElement('button');
+              saBtn.type = 'button';
+              saBtn.className = 'sol-subarea-btn';
+              saBtn.textContent = sa;
+              saBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                simState.activeTab = 'regions';
+                simState.regionFilter = reg.id;
+                simState.searchQuery = '';
+                renderSimulator(false);
+                showToast(sa, `Showing ${reg.name} → ${sa} built-in routes.`);
+              });
+              subList.appendChild(saBtn);
+            });
+            group.appendChild(subList);
+          }
+
+          tree.appendChild(group);
+        });
+      }
+
+      function renderLoadouts() {
+        const body = document.getElementById('solLoadoutsBody');
+        if (!body) return;
+        if (!simState.loadouts.length) {
+          body.className = 'sol-loadouts-empty';
+          body.textContent = 'No saved loadouts yet.';
+          return;
+        }
+        body.className = 'sol-loadout-chips';
+        body.innerHTML = '';
+        simState.loadouts.forEach((ld, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'sol-loadout-chip';
+
+          const loadBtn = document.createElement('button');
+          loadBtn.type = 'button';
+          loadBtn.style.color = 'inherit';
+          loadBtn.style.fontFamily = 'var(--font-sans)';
+          loadBtn.style.fontWeight = '600';
+          loadBtn.textContent = `${ld.name} (${ld.queue.length})`;
+          loadBtn.title = 'Load this daily preset into Farming Queue';
+          loadBtn.addEventListener('click', () => {
+            simState.queue = ld.queue.slice();
+            simState.activeTab = 'queue';
+            renderSimulator(true);
+            showToast('Loadout Loaded', `Restored "${ld.name}" (${ld.queue.length} target(s)).`);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.setAttribute('aria-label', `Delete ${ld.name}`);
+          delBtn.addEventListener('click', () => {
+            simState.loadouts.splice(idx, 1);
+            renderLoadouts();
+          });
+
+          chip.appendChild(loadBtn);
+          chip.appendChild(delBtn);
+          body.appendChild(chip);
         });
       }
 
@@ -2583,7 +4025,7 @@
         const plan = resolvePlan();
         const isAA = simState.format === 'antiaddict';
 
-        // Format switcher active state
+        // Format switcher & Smart Mode pill
         const uBtn = document.getElementById('fmtUnicore');
         const aBtn = document.getElementById('fmtAntiAddict');
         uBtn.classList.toggle('active', !isAA);
@@ -2591,162 +4033,319 @@
         aBtn.classList.toggle('active', isAA);
         aBtn.setAttribute('aria-selected', String(isAA));
 
-        // Render target buttons
-        const targetList = document.getElementById('targetList');
-        targetList.innerHTML = '';
-        TARGETS.forEach((t) => {
-          const inQueue = simState.queue.includes(t.id);
-          const row = document.createElement('div');
-          row.className = `target-row${inQueue ? ' active' : ''}`;
+        const smartBtn = document.getElementById('simSmartToggleBtn');
+        if (smartBtn) {
+          smartBtn.innerHTML = simState.smartMode
+            ? '<span style="color:var(--accent-gold);">✓</span> Smart Mode: ON'
+            : '<span style="color:var(--text-muted);">○</span> Smart Mode: OFF';
+        }
 
-          const mainBtn = document.createElement('button');
-          mainBtn.type = 'button';
-          mainBtn.className = 'target-main';
-          mainBtn.innerHTML = `<div class="target-name">${t.name}</div><div class="target-meta">${t.sub}</div>`;
-          mainBtn.addEventListener('click', () => {
-            simState.queue = [t.id];
-            simState.selectedFolderIdx = 0;
-            renderSimulator(true);
-          });
+        // Smooth Route Pill in Queue Header
+        const smoothPill = document.getElementById('solSmoothPill');
+        if (smoothPill) {
+          smoothPill.classList.toggle('off', !simState.smoothRoute);
+          smoothPill.textContent = simState.smoothRoute ? '✓ Smooth Route ON' : 'Smooth Route OFF';
+        }
 
-          const qBtn = document.createElement('button');
-          qBtn.type = 'button';
-          qBtn.className = `q-btn${inQueue ? ' queued' : ''}`;
-          qBtn.textContent = inQueue ? '✓ Queued' : '+ Queue';
-          qBtn.addEventListener('click', () => {
-            if (inQueue) {
-              if (simState.queue.length > 1) {
-                simState.queue = simState.queue.filter((id) => id !== t.id);
-              }
-            } else {
-              simState.queue.push(t.id);
-            }
-            simState.selectedFolderIdx = 0;
-            renderSimulator(true);
-          });
-
-          row.appendChild(mainBtn);
-          row.appendChild(qBtn);
-          targetList.appendChild(row);
+        // Left Nav active state & queue badge
+        document.querySelectorAll('[data-sim-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.simTab === simState.activeTab);
         });
+        const navQueueBadge = document.getElementById('navQueueBadge');
+        if (navQueueBadge) navQueueBadge.textContent = String(plan.selectedTargets.length);
+        const backQueueCount = document.getElementById('backQueueCount');
+        if (backQueueCount) backQueueCount.textContent = String(plan.selectedTargets.length);
 
-        // Queue chips & Smart Mode deduplication status
-        document.getElementById('queueCount').textContent = String(plan.selectedTargets.length);
-        const chipsWrap = document.getElementById('queueChips');
-        chipsWrap.innerHTML = '';
-        plan.selectedTargets.forEach((t) => {
-          const chip = document.createElement('span');
-          chip.className = 'queue-chip';
-          chip.textContent = t.name;
-          if (plan.selectedTargets.length > 1) {
-            const rm = document.createElement('button');
-            rm.type = 'button';
-            rm.textContent = '×';
-            rm.setAttribute('aria-label', `Remove ${t.name}`);
-            rm.addEventListener('click', () => {
-              simState.queue = simState.queue.filter((id) => id !== t.id);
-              simState.selectedFolderIdx = 0;
+        renderRegionTree();
+
+        // Center Panel: Queue View vs Browse View
+        const queueView = document.getElementById('solQueueView');
+        const browseView = document.getElementById('solBrowseView');
+        if (simState.activeTab === 'queue') {
+          queueView.style.display = 'flex';
+          browseView.style.display = 'none';
+
+          const qList = document.getElementById('solQueueList');
+          qList.innerHTML = '';
+
+          if (!plan.selectedTargets.length) {
+            const empty = document.createElement('div');
+            empty.className = 'sol-queue-item';
+            empty.style.justifyContent = 'space-between';
+            empty.innerHTML = '<span style="font-size:0.78rem;color:var(--text-muted);">Your Farming Queue is empty. Add characters, weapons, enemies, or regions.</span>';
+            const restoreBtn = document.createElement('button');
+            restoreBtn.type = 'button';
+            restoreBtn.className = 'sol-ghost-btn active';
+            restoreBtn.textContent = 'Restore Demo Queue';
+            restoreBtn.addEventListener('click', () => {
+              simState.queue = DEFAULT_DEMO_QUEUE.slice();
               renderSimulator(true);
             });
-            chip.appendChild(rm);
+            empty.appendChild(restoreBtn);
+            qList.appendChild(empty);
+          } else {
+            plan.selectedTargets.forEach((t, idx) => {
+              const row = document.createElement('div');
+              row.className = 'sol-queue-item';
+
+              const left = document.createElement('div');
+              left.className = 'sol-item-left';
+              left.innerHTML = `
+                <div class="sol-avatar" style="background:${t.color};">${t.badge}</div>
+                <div style="min-width:0;">
+                  <div class="sol-item-name">${t.name}</div>
+                  <div class="sol-item-cat">${t.category}</div>
+                </div>
+              `;
+
+              const ctrls = document.createElement('div');
+              ctrls.className = 'sol-item-ctrls';
+
+              const upBtn = document.createElement('button');
+              upBtn.type = 'button';
+              upBtn.className = 'sol-sq-btn';
+              upBtn.textContent = '↑';
+              upBtn.title = 'Move up';
+              upBtn.disabled = idx === 0;
+              upBtn.addEventListener('click', () => {
+                if (idx <= 0) return;
+                const tmp = simState.queue[idx - 1];
+                simState.queue[idx - 1] = simState.queue[idx];
+                simState.queue[idx] = tmp;
+                renderSimulator(true);
+              });
+
+              const downBtn = document.createElement('button');
+              downBtn.type = 'button';
+              downBtn.className = 'sol-sq-btn';
+              downBtn.textContent = '↓';
+              downBtn.title = 'Move down';
+              downBtn.disabled = idx === plan.selectedTargets.length - 1;
+              downBtn.addEventListener('click', () => {
+                if (idx >= simState.queue.length - 1) return;
+                const tmp = simState.queue[idx + 1];
+                simState.queue[idx + 1] = simState.queue[idx];
+                simState.queue[idx] = tmp;
+                renderSimulator(true);
+              });
+
+              const rmBtn = document.createElement('button');
+              rmBtn.type = 'button';
+              rmBtn.className = 'sol-sq-btn danger';
+              rmBtn.textContent = '×';
+              rmBtn.title = `Remove ${t.name}`;
+              rmBtn.addEventListener('click', () => {
+                simState.queue = simState.queue.filter((id) => id !== t.id);
+                renderSimulator(true);
+              });
+
+              ctrls.appendChild(upBtn);
+              ctrls.appendChild(downBtn);
+              ctrls.appendChild(rmBtn);
+              row.appendChild(left);
+              row.appendChild(ctrls);
+              qList.appendChild(row);
+            });
           }
-          chipsWrap.appendChild(chip);
+
+          renderLoadouts();
+        } else {
+          queueView.style.display = 'none';
+          browseView.style.display = 'flex';
+
+          const metaMap = {
+            characters: { title: 'Characters', badge: '123 built-in', sub: 'Queue characters to stack mob & drop routes automatically.' },
+            weapons: { title: 'Weapons', badge: '254 built-in', sub: 'Stack ascension material routes for any weapon.' },
+            enemies: { title: 'Enemies', badge: '333 built-in · real pts', sub: 'Search by official in-game name, drop material, or alias.' },
+            regions: { title: 'Regions & Sub-Areas', badge: '567 routes · up to 7.2', sub: 'Add full region packs, Pyroculus, Artifact Routes, or Mass Farm.' },
+          };
+          const meta = metaMap[simState.activeTab] || metaMap.characters;
+          document.getElementById('solBrowseTitle').textContent = meta.title;
+          document.getElementById('solBrowseBadge').textContent = meta.badge;
+          document.getElementById('solBrowseSub').textContent = meta.sub;
+
+          const searchEl = document.getElementById('solSearchInput');
+          if (searchEl && searchEl.value !== simState.searchQuery) {
+            searchEl.value = simState.searchQuery;
+          }
+
+          const q = simState.searchQuery.trim().toLowerCase();
+          let items = SIM_CATALOG.filter((item) => item.tab === simState.activeTab);
+          if (simState.activeTab === 'regions' && simState.regionFilter && !q) {
+            const regional = items.filter((item) => item.regionId === simState.regionFilter);
+            if (regional.length) items = regional;
+          }
+          if (q) {
+            items = SIM_CATALOG.filter((item) =>
+              item.name.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q) ||
+              (item.aliases && item.aliases.toLowerCase().includes(q)) ||
+              item.route.name.toLowerCase().includes(q)
+            );
+          }
+
+          const grid = document.getElementById('solCatalogGrid');
+          grid.innerHTML = '';
+          items.forEach((item) => {
+            const inQueue = simState.queue.includes(item.id);
+            const card = document.createElement('div');
+            card.className = `sol-catalog-card${inQueue ? ' queued' : ''}`;
+            card.innerHTML = `
+              <div class="sol-item-left" style="gap:9px;">
+                <div class="sol-avatar" style="width:30px;height:30px;font-size:0.7rem;background:${item.color};">${item.badge}</div>
+                <div style="min-width:0;">
+                  <div class="sol-item-name" style="font-size:0.79rem;">${item.name}</div>
+                  <div class="sol-item-cat">${item.route.name} · ${item.route.count} pts</div>
+                </div>
+              </div>
+            `;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `q-btn${inQueue ? ' queued' : ''}`;
+            btn.textContent = inQueue ? '✓ Queued' : '+ Queue';
+            btn.addEventListener('click', () => {
+              if (inQueue) {
+                simState.queue = simState.queue.filter((id) => id !== item.id);
+              } else {
+                simState.queue.push(item.id);
+              }
+              renderSimulator(true);
+            });
+            card.appendChild(btn);
+            grid.appendChild(card);
+          });
+        }
+
+        // Right Panel: Combined Route Preview
+        document.getElementById('previewTotalPts').textContent = `${plan.totalPoints.toLocaleString()} pts`;
+
+        // Amber Deduplication Callout (matches Solstice v5.8.2 screenshot)
+        const dedupBanner = document.getElementById('dedupBanner');
+        dedupBanner.className = 'sol-dedup-card';
+        if (plan.skipped.length > 0 && simState.smartMode) {
+          dedupBanner.classList.add('show');
+          const lines = plan.skipped
+            .map((s) => `• Skipped duplicate "${s.routeName}" for ${s.skippedFor} (already included by ${s.includedBy})`)
+            .join('<br/>');
+          dedupBanner.innerHTML = `<strong>✓ ${plan.skipped.length} shared material route(s) deduplicated:</strong>${lines}`;
+        } else if (plan.skipped.length > 0 && !simState.smartMode) {
+          dedupBanner.classList.add('show', 'warn');
+          const dupPts = plan.skipped.reduce((sum, s) => sum + s.count, 0);
+          dedupBanner.innerHTML = `<strong>Smart Mode OFF: ${plan.skipped.length} overlapping route(s)</strong>Including ${dupPts.toLocaleString()} duplicate waypoints. Enable Smart Mode to deduplicate.`;
+        } else {
+          dedupBanner.innerHTML = '';
+        }
+
+        // Inspector tabs (Path Optimizer vs JSON Output)
+        const isJson = simState.inspectorView === 'json';
+        document.getElementById('tabPathView').classList.toggle('active', !isJson);
+        document.getElementById('tabPathView').setAttribute('aria-selected', String(!isJson));
+        document.getElementById('tabJsonView').classList.toggle('active', isJson);
+        document.getElementById('tabJsonView').setAttribute('aria-selected', String(isJson));
+        document.getElementById('panelPathView').style.display = isJson ? 'none' : 'block';
+        document.getElementById('panelJsonView').style.display = isJson ? 'flex' : 'none';
+
+        // Route Breakdown Cards (Point1 -> Point340, etc.)
+        const routeCards = document.getElementById('solRouteCards');
+        routeCards.innerHTML = '';
+        if (simState.selectedRouteIdx >= plan.routes.length) {
+          simState.selectedRouteIdx = 0;
+        }
+        plan.routes.forEach((route, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `sol-route-card${idx === simState.selectedRouteIdx ? ' active' : ''}`;
+          btn.innerHTML = `
+            <div style="min-width:0;">
+              <div class="sol-route-name">${route.name}${route.labelSuffix}</div>
+              <div class="sol-route-sub">Built-in · for ${route.forTarget}</div>
+            </div>
+            <div class="sol-route-range">Point${route.startPt} → Point${route.endPt}</div>
+          `;
+          btn.addEventListener('click', () => {
+            simState.selectedRouteIdx = idx;
+            simState.inspectorView = 'json';
+            renderSimulator(false);
+          });
+          routeCards.appendChild(btn);
         });
 
-        const dedupBanner = document.getElementById('dedupBanner');
-        dedupBanner.className = 'dedup-banner';
-        if (plan.duplicateRouteCount > 0 && simState.smartMode) {
-          dedupBanner.classList.add('saved');
-          dedupBanner.textContent = `Smart Mode: Deduped ${plan.duplicateNames.join(', ')} — removed ${plan.duplicatePointCount} duplicate waypoints.`;
-        } else if (plan.duplicateRouteCount > 0 && !simState.smartMode) {
-          dedupBanner.classList.add('warn');
-          dedupBanner.textContent = `Smart Mode OFF: ${plan.duplicatePointCount} overlapping waypoints (${plan.duplicateNames.join(', ')}) included twice.`;
-        } else {
-          dedupBanner.textContent = '';
-        }
-
-        // Headers & Action Button
-        document.getElementById('canvasTitle').textContent = `${plan.label} — ${simState.smoothRoute ? 'Smoothed Path' : 'Raw Path'}`;
-        document.getElementById('canvasPts').textContent = `${plan.totalPoints.toLocaleString()} pts`;
-        document.getElementById('canvasRoutes').textContent = `${plan.routes.length} route${plan.routes.length > 1 ? 's' : ''}`;
-        document.getElementById('simRunLabel').textContent = isAA
-          ? `Generate ${plan.routes.length} AntiAddict Folder${plan.routes.length > 1 ? 's' : ''}`
-          : 'Write Unicore waypoints.json';
-
-        const undoBtn = document.getElementById('simUndoBtn');
-        undoBtn.style.display = isAA ? 'none' : 'block';
-        if (simState.lastBackupLabel) {
-          undoBtn.disabled = false;
-          undoBtn.textContent = `↺ Undo to "${simState.lastBackupLabel}" (waypoints.bak.json)`;
-        } else {
-          undoBtn.disabled = true;
-          undoBtn.textContent = '↺ Undo from waypoints.bak.json (Run swap first)';
-        }
-
-        // Output Preview Pane
+        // Output Preview & Status Bar
         const outputTitle = document.getElementById('outputTitle');
         const outputTag = document.getElementById('outputTag');
         const folderTabs = document.getElementById('folderTabs');
         const codePreview = document.getElementById('codePreview');
         const statusPath = document.getElementById('statusPath');
 
-        if (!isAA) {
-          outputTitle.textContent = 'Unicore Output · waypoints.json';
-          outputTag.textContent = 'Auto-Backup: waypoints.bak.json';
+        document.getElementById('simRunLabel').textContent = isAA
+          ? `Build ${plan.routes.length} AntiAddict Folder${plan.routes.length === 1 ? '' : 's'}`
+          : 'Build & Swap waypoints.json';
+
+        const undoBtn = document.getElementById('simUndoBtn');
+        if (!isAA && simState.lastBackupLabel) {
+          undoBtn.classList.add('visible');
+          undoBtn.textContent = `↺ Undo to "${simState.lastBackupLabel}" (waypoints.bak.json)`;
+        } else {
+          undoBtn.classList.remove('visible');
+        }
+
+        if (!plan.routes.length) {
+          outputTitle.textContent = isAA ? 'AntiAddict Output' : 'Unicore · waypoints.json';
+          outputTag.textContent = 'Empty Queue';
+          folderTabs.style.display = 'none';
+          codePreview.textContent = '[] // Queue targets to generate waypoints';
+        } else if (!isAA) {
+          outputTitle.textContent = 'Unicore · waypoints.json';
+          outputTag.textContent = 'waypoints.bak.json';
           folderTabs.style.display = 'none';
           statusPath.textContent = 'Unicore: C:\\Games\\Unicore\\waypoints.json';
 
-          const r0 = plan.routes[0];
-          const r1 = plan.routes[1] || r0;
+          const r0 = plan.routes[simState.selectedRouteIdx] || plan.routes[0];
+          const r1 = plan.routes[(simState.selectedRouteIdx + 1) % plan.routes.length] || r0;
           codePreview.textContent =
 `[
-  {"x": ${r0.sample[0]}, "y": ${r0.sample[1]}, "z": ${r0.sample[2]}, "name": "Point1"},
-  {"x": ${r1.sample[0]}, "y": ${r1.sample[1]}, "z": ${r1.sample[2]}, "name": "Point2"},
-  // ... ${(plan.totalPoints - 2).toLocaleString()} more ${simState.smoothRoute ? 'Nearest-Neighbor smoothed' : 'raw'} waypoints across ${plan.routes.length} route(s)
+  {"x": ${r0.sample[0]}, "y": ${r0.sample[1]}, "z": ${r0.sample[2]}, "name": "Point${r0.startPt}"},
+  {"x": ${r1.sample[0]}, "y": ${r1.sample[1]}, "z": ${r1.sample[2]}, "name": "Point${r0.startPt + 1}"},
+  // ... ${(plan.totalPoints - 2).toLocaleString()} more ${simState.smoothRoute ? 'smoothed' : 'raw'} points
 ]`;
         } else {
-          outputTitle.textContent = `AntiAddict Output · ${plan.routes.length} Item-Sorted Folder${plan.routes.length > 1 ? 's' : ''}`;
-          outputTag.textContent = 'Ready for F1 Import Picker';
+          outputTitle.textContent = `AntiAddict · ${plan.routes.length} Folder${plan.routes.length === 1 ? '' : 's'}`;
+          outputTag.textContent = 'F1 Import Ready';
           statusPath.textContent = 'AntiAddict: C:\\Users\\Desktop\\Solstice_AntiAddict\\';
-
-          if (simState.selectedFolderIdx >= plan.routes.length) {
-            simState.selectedFolderIdx = 0;
-          }
 
           folderTabs.style.display = 'flex';
           folderTabs.innerHTML = '';
           plan.routes.forEach((route, idx) => {
             const tab = document.createElement('button');
             tab.type = 'button';
-            tab.className = `folder-tab${idx === simState.selectedFolderIdx ? ' active' : ''}`;
-            tab.textContent = `${route.name}${route.labelSuffix} (${route.count})`;
+            tab.className = `folder-tab${idx === simState.selectedRouteIdx ? ' active' : ''}`;
+            tab.textContent = `${route.name} (${route.count})`;
             tab.addEventListener('click', () => {
-              simState.selectedFolderIdx = idx;
+              simState.selectedRouteIdx = idx;
               renderSimulator(false);
             });
             folderTabs.appendChild(tab);
           });
 
-          const activeRoute = plan.routes[simState.selectedFolderIdx] || plan.routes[0];
-          const treeLines = plan.routes.map(
-            (r) => `${r.name}${r.labelSuffix}/TP_1.json ... TP_${r.count}.json`
-          );
+          const activeRoute = plan.routes[simState.selectedRouteIdx] || plan.routes[0];
           const tp1 = JSON.stringify({
             description: `(1) ${activeRoute.name}`,
             name: `(1) ${activeRoute.name}`,
             position: activeRoute.sample,
           });
           codePreview.textContent =
-`${treeLines.join('\n')}
+`${activeRoute.name}/TP_1.json ... TP_${activeRoute.count}.json
 
-// ${activeRoute.name}/TP_1.json
+// TP_1.json
 ${tp1}`;
         }
 
-        if (animateCanvas) {
-          triggerCanvasAnimation();
-        } else {
-          drawRouteCanvas(1);
+        if (!isJson) {
+          if (animateCanvas) {
+            triggerCanvasAnimation();
+          } else {
+            drawRouteCanvas(1);
+          }
         }
       }
 
@@ -2770,36 +4369,75 @@ ${tp1}`;
         simState.format = 'antiaddict';
         renderSimulator(false);
       });
-      document.getElementById('optSmartMode').addEventListener('change', (e) => {
-        simState.smartMode = e.target.checked;
-        simState.selectedFolderIdx = 0;
+      document.getElementById('simSmartToggleBtn').addEventListener('click', () => {
+        simState.smartMode = !simState.smartMode;
         renderSimulator(true);
       });
-      document.getElementById('optSpecialties').addEventListener('change', (e) => {
-        simState.includeSpecialties = e.target.checked;
-        simState.selectedFolderIdx = 0;
+      document.getElementById('simLangBtn').addEventListener('click', () => {
+        simLangIdx = (simLangIdx + 1) % SIM_LANGUAGES.length;
+        document.getElementById('simLangLabel').textContent = SIM_LANGUAGES[simLangIdx];
+      });
+      document.getElementById('solSmoothPill').addEventListener('click', () => {
+        simState.smoothRoute = !simState.smoothRoute;
         renderSimulator(true);
       });
-      document.getElementById('optSmooth').addEventListener('change', (e) => {
-        simState.smoothRoute = e.target.checked;
-        renderSimulator(true);
+
+      document.querySelectorAll('[data-sim-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          simState.activeTab = btn.dataset.simTab;
+          simState.regionFilter = null;
+          simState.searchQuery = '';
+          renderSimulator(false);
+        });
       });
-      document.getElementById('demoDedupBtn').addEventListener('click', () => {
-        simState.queue = ['mavuika', 'xilonen'];
-        simState.smartMode = true;
-        document.getElementById('optSmartMode').checked = true;
-        simState.selectedFolderIdx = 0;
-        renderSimulator(true);
-        showToast('Mavuika + Xilonen Queued', "Smart Mode deduplicated shared Sentry's Wooden Whistle routes.");
+
+      document.getElementById('solBrowseAddBtn').addEventListener('click', () => {
+        simState.activeTab = 'characters';
+        simState.searchQuery = '';
+        renderSimulator(false);
       });
+      document.getElementById('solBackToQueueBtn').addEventListener('click', () => {
+        simState.activeTab = 'queue';
+        renderSimulator(false);
+      });
+      document.getElementById('solSearchInput').addEventListener('input', (e) => {
+        simState.searchQuery = e.target.value;
+        renderSimulator(false);
+      });
+
       document.getElementById('clearQueueBtn').addEventListener('click', () => {
-        simState.queue = ['mavuika'];
-        simState.selectedFolderIdx = 0;
+        simState.queue = [];
         renderSimulator(true);
+      });
+
+      document.getElementById('solSaveLoadoutBtn').addEventListener('click', () => {
+        const input = document.getElementById('solLoadoutInput');
+        if (!simState.queue.length) {
+          showToast('Queue Empty', 'Add at least one target before saving a loadout preset.');
+          return;
+        }
+        const name = input.value.trim() || `Daily Preset #${simState.loadouts.length + 1}`;
+        simState.loadouts.push({ name, queue: simState.queue.slice() });
+        input.value = '';
+        renderLoadouts();
+        showToast('Loadout Saved', `Saved "${name}" with ${simState.queue.length} target(s).`);
+      });
+
+      document.getElementById('tabPathView').addEventListener('click', () => {
+        simState.inspectorView = 'path';
+        renderSimulator(true);
+      });
+      document.getElementById('tabJsonView').addEventListener('click', () => {
+        simState.inspectorView = 'json';
+        renderSimulator(false);
       });
 
       document.getElementById('simRunBtn').addEventListener('click', () => {
         const plan = resolvePlan();
+        if (!plan.routes.length) {
+          showToast('Queue Empty', 'Add targets to your Farming Queue first.');
+          return;
+        }
         if (simState.format === 'antiaddict') {
           showToast(
             'AntiAddict Folders Built',
@@ -2810,10 +4448,20 @@ ${tp1}`;
           simState.currentAppliedLabel = plan.label;
           renderSimulator(false);
           showToast(
-            'Unicore Route Written',
-            `Saved waypoints.bak.json and wrote ${plan.totalPoints.toLocaleString()} pts for ${plan.label}.`
+            'waypoints.json Swapped',
+            `Backed up waypoints.bak.json and wrote ${plan.totalPoints.toLocaleString()} pts across ${plan.routes.length} route(s).`
           );
         }
+      });
+
+      document.getElementById('simExportBtn').addEventListener('click', () => {
+        const plan = resolvePlan();
+        simState.inspectorView = 'json';
+        renderSimulator(false);
+        showToast(
+          'JSON Preview Ready',
+          `Inspecting ${plan.totalPoints.toLocaleString()} waypoints in ${simState.format === 'antiaddict' ? 'AntiAddict' : 'Unicore'} format.`
+        );
       });
 
       document.getElementById('simUndoBtn').addEventListener('click', () => {
@@ -2823,6 +4471,487 @@ ${tp1}`;
         renderSimulator(false);
         showToast('Backup Restored', `Restored "${restored}" from waypoints.bak.json.`);
       });
+
+      // =======================================================================
+      // 4B. INTERACTIVE TEYVAT MAP PREVIEW (ZOOM, PAN, TOUCH, MARKERS & ROUTES)
+      // =======================================================================
+      const MAP_W = 1024;
+      const MAP_H = 890;
+
+      const MAP_REGIONS = [
+        {
+          id: 'all',
+          label: 'All Regions',
+          title: 'All Teyvat Regions (Up to 7.2)',
+          tag: '567 routes · 76,479 waypoints',
+          desc: 'Complete TP Pack overhaul covering Mondstadt through Snezhnaya (7.1), 7.2 Novokitezhgrad, Pyroculus, Artifact Routes, and Mass Farm routes.',
+          subareas: ['7.1 Full Teyvat', '7.2 Novokitezhgrad', 'Pyroculus', 'Artifact Routes', 'Mass Farm'],
+          pin: null,
+          focus: null,
+          path: [],
+        },
+        {
+          id: 'mondstadt',
+          label: 'Mondstadt',
+          count: '27',
+          title: 'Mondstadt & Expandable Sub-Areas',
+          tag: '27 routes · Artifact Routes',
+          desc: 'Includes nested Mondstadt sub-areas plus curated Mondstadt & Liyue Artifact Routes.',
+          subareas: ['Dragonspine', 'Temple of Space', 'Windrest Peak', 'Artifact Routes'],
+          pin: { fx: 0.77, fy: 0.495 },
+          focus: { relZoom: 2.75, fx: 0.77, fy: 0.495 },
+          path: [[0.755, 0.405], [0.73, 0.465], [0.79, 0.47], [0.81, 0.495], [0.765, 0.515], [0.815, 0.535], [0.775, 0.555], [0.745, 0.545]],
+        },
+        {
+          id: 'liyue',
+          label: 'Liyue',
+          count: '26',
+          title: 'Liyue & Expandable Sub-Areas',
+          tag: '26 routes · Artifact Routes',
+          desc: 'Full Liyue route pack with Chenyu Vale, Upper & Underground Chasm sub-areas, and Artifact Routes.',
+          subareas: ['Chenyu Vale', 'The Upper Chasm', 'Underground Chasm', 'Artifact Routes'],
+          pin: { fx: 0.675, fy: 0.585 },
+          focus: { relZoom: 2.65, fx: 0.675, fy: 0.585 },
+          path: [[0.64, 0.49], [0.655, 0.53], [0.695, 0.555], [0.675, 0.575], [0.71, 0.61], [0.735, 0.635], [0.685, 0.645], [0.655, 0.65], [0.635, 0.615]],
+        },
+        {
+          id: 'inazuma',
+          label: 'Inazuma',
+          count: '30',
+          title: 'Inazuma & Enkanomiya',
+          tag: '30 routes · Artifact Routes',
+          desc: 'All Inazuma islands with nested Enkanomiya sub-area routes and dedicated Inazuma Artifact Routes.',
+          subareas: ['Enkanomiya', 'Artifact Routes'],
+          pin: { fx: 0.875, fy: 0.82 },
+          focus: { relZoom: 2.55, fx: 0.875, fy: 0.82 },
+          path: [[0.945, 0.755], [0.895, 0.80], [0.84, 0.825], [0.775, 0.82], [0.935, 0.865], [0.865, 0.95]],
+        },
+        {
+          id: 'sumeru',
+          label: 'Sumeru',
+          count: '20',
+          title: 'Sumeru Rainforest & Desert',
+          tag: '20 routes · Artifact Routes',
+          desc: 'Full rainforest & desert specialty/enemy routes paired with dedicated Sumeru Artifact Routes.',
+          subareas: ['Rainforest & Desert', 'Artifact Routes'],
+          pin: { fx: 0.53, fy: 0.675 },
+          focus: { relZoom: 2.5, fx: 0.53, fy: 0.675 },
+          path: [[0.46, 0.57], [0.45, 0.62], [0.495, 0.66], [0.47, 0.73], [0.52, 0.76], [0.545, 0.71], [0.585, 0.675], [0.61, 0.63], [0.58, 0.60]],
+        },
+        {
+          id: 'fontaine',
+          label: 'Fontaine',
+          count: '26',
+          title: 'Fontaine & Sea of Bygone Eras',
+          tag: '26 routes · Sub-Area Nested',
+          desc: 'Complete Fontaine overland & underwater routes with Sea of Bygone Eras nested cleanly underneath.',
+          subareas: ['Sea of Bygone Eras'],
+          pin: { fx: 0.545, fy: 0.455 },
+          focus: { relZoom: 2.8, fx: 0.545, fy: 0.455 },
+          path: [[0.515, 0.36], [0.555, 0.365], [0.59, 0.415], [0.575, 0.465], [0.54, 0.48], [0.505, 0.435], [0.51, 0.51]],
+        },
+        {
+          id: 'natlan',
+          label: 'Natlan',
+          count: '21',
+          title: 'Natlan & Ancient Sacred Mountain',
+          tag: '21 routes · Pyroculus Included',
+          desc: 'Full Natlan pack featuring expandable Ancient Sacred Mountain routes and complete Pyroculus coverage.',
+          subareas: ['Ancient Sacred Mountain', 'Pyroculus'],
+          pin: { fx: 0.27, fy: 0.715 },
+          focus: { relZoom: 2.45, fx: 0.26, fy: 0.71 },
+          path: [[0.065, 0.58], [0.26, 0.62], [0.27, 0.67], [0.23, 0.71], [0.245, 0.765], [0.315, 0.74], [0.345, 0.715], [0.375, 0.695]],
+        },
+        {
+          id: 'nodkrai',
+          label: 'Nod-Krai',
+          count: '23',
+          title: 'Nod-Krai & Expandable Sub-Areas',
+          tag: '23 routes · 7.1 Coverage',
+          desc: 'Up-to-date Nod-Krai routes with Frost Moon and Dunann Deep nested cleanly under the region.',
+          subareas: ['Frost Moon', 'Dunann Deep'],
+          pin: { fx: 0.275, fy: 0.415 },
+          focus: { relZoom: 2.5, fx: 0.275, fy: 0.415 },
+          path: [[0.27, 0.285], [0.325, 0.305], [0.285, 0.335], [0.28, 0.43], [0.23, 0.51], [0.29, 0.52]],
+        },
+        {
+          id: 'snezhnaya',
+          label: 'Snezhnaya',
+          count: '15',
+          title: 'Snezhnaya (7.1 Core)',
+          tag: '15 routes · 7.1 + 7.2',
+          desc: 'Full Snezhnaya northern tundra pack seamlessly linked with 7.2 Novokitezhgrad sub-area routes.',
+          subareas: ['Snezhnaya 7.1', 'Novokitezhgrad (7.2)'],
+          pin: { fx: 0.435, fy: 0.13 },
+          focus: { relZoom: 2.55, fx: 0.47, fy: 0.12 },
+          path: [[0.345, 0.14], [0.39, 0.175], [0.435, 0.145], [0.42, 0.085], [0.475, 0.06], [0.515, 0.08]],
+        },
+        {
+          id: 'novokitezhgrad',
+          label: 'Novokitezhgrad',
+          count: '7.2',
+          title: '7.2 Novokitezhgrad Sub-Area',
+          tag: '7.2 New · Nested under Snezhnaya',
+          desc: 'Dedicated 7.2 Novokitezhgrad expansion routes with verified chest, specialty, and mob waypoints.',
+          subareas: ['Novokitezhgrad (7.2)', 'Snezhnaya Pack'],
+          pin: { fx: 0.59, fy: 0.095 },
+          focus: { relZoom: 3.1, fx: 0.575, fy: 0.10 },
+          path: [[0.535, 0.045], [0.565, 0.095], [0.605, 0.115], [0.645, 0.08], [0.615, 0.065]],
+        },
+        {
+          id: 'worldfarming',
+          label: 'World Farming',
+          title: 'Mass Farm & Artifact Routes',
+          tag: '300 routes · Daily Farming',
+          desc: 'High-efficiency Mass Farm routes (Crab, Crystalfly, Fowl, Raw Meat) and daily Artifact Route presets across Mondstadt & Liyue, Inazuma, and Sumeru.',
+          subareas: ['Crab', 'Crystalfly', 'Fowl', 'Raw Meat', 'Artifact Routes'],
+          pin: null,
+          focus: null,
+          path: [],
+        },
+      ];
+
+      (function initInteractiveMapPreview() {
+        const viewport = document.getElementById('mapViewport');
+        const stage = document.getElementById('mapStage');
+        const routeSvg = document.getElementById('mapRouteOverlay');
+        const markersLayer = document.getElementById('mapMarkersLayer');
+        const zoomReadout = document.getElementById('mapZoomReadout');
+        const hintChip = document.getElementById('mapHintChip');
+        const zoomInBtn = document.getElementById('mapZoomInBtn');
+        const zoomOutBtn = document.getElementById('mapZoomOutBtn');
+        const toggleMarkersBtn = document.getElementById('mapToggleMarkersBtn');
+        const resetBtn = document.getElementById('mapResetBtn');
+        const pillsWrap = document.getElementById('mapRegionPills');
+        const detailName = document.getElementById('regionDetailName');
+        const detailTag = document.getElementById('regionDetailTag');
+        const detailDesc = document.getElementById('regionDetailDesc');
+        const subareaWrap = document.getElementById('regionSubareaChips');
+
+        if (!viewport || !stage) return;
+
+        let fitScale = 0.6;
+        let minScale = 0.6;
+        let maxScale = 3.6;
+        let scale = 0.6;
+        let tx = 0;
+        let ty = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let startTx = 0;
+        let startTy = 0;
+        let pinchStartDist = 0;
+        let pinchStartScale = 1;
+        let activeRegionId = 'all';
+        let showPins = true;
+
+        function computeFitScale() {
+          const vw = Math.max(200, viewport.clientWidth);
+          const vh = Math.max(200, viewport.clientHeight);
+          fitScale = Math.min(vw / MAP_W, vh / MAP_H) * 0.96;
+          minScale = fitScale;
+          maxScale = fitScale * 6;
+        }
+
+        function clampTransform() {
+          const vw = viewport.clientWidth;
+          const vh = viewport.clientHeight;
+          const mw = MAP_W * scale;
+          const mh = MAP_H * scale;
+          const pad = 36;
+
+          if (mw <= vw) {
+            tx = (vw - mw) / 2;
+          } else {
+            tx = Math.min(pad, Math.max(vw - mw - pad, tx));
+          }
+
+          if (mh <= vh) {
+            ty = (vh - mh) / 2;
+          } else {
+            ty = Math.min(pad, Math.max(vh - mh - pad, ty));
+          }
+        }
+
+        function applyTransform(smooth) {
+          clampTransform();
+          stage.classList.toggle('smooth-zoom', Boolean(smooth));
+          stage.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+
+          // Counter-scale map pins so labels stay crisp and legible at every zoom level
+          const invScale = Math.max(0.32, Math.min(1.65, 1 / scale));
+          stage.style.setProperty('--marker-inv-scale', invScale.toFixed(4));
+
+          const relPct = Math.round((scale / fitScale) * 100);
+          if (zoomReadout) {
+            zoomReadout.textContent = `${relPct}%`;
+          }
+          if (hintChip) {
+            hintChip.textContent = relPct > 105
+              ? 'Drag to pan · Double-click to reset'
+              : 'Scroll to zoom · Drag to pan · Click any region';
+          }
+        }
+
+        function zoomAtPoint(nextScale, cx, cy, smooth) {
+          const clamped = Math.min(maxScale, Math.max(minScale, nextScale));
+          const ratio = clamped / scale;
+          tx = cx - (cx - tx) * ratio;
+          ty = cy - (cy - ty) * ratio;
+          scale = clamped;
+          applyTransform(smooth);
+        }
+
+        function focusNormalized(relZoom, fx, fy) {
+          const vw = viewport.clientWidth;
+          const vh = viewport.clientHeight;
+          scale = Math.min(maxScale, Math.max(minScale, fitScale * relZoom));
+          tx = vw * 0.5 - (fx * MAP_W) * scale;
+          ty = vh * 0.5 - (fy * MAP_H) * scale;
+          applyTransform(true);
+        }
+
+        function resetView(smooth) {
+          computeFitScale();
+          scale = fitScale;
+          tx = (viewport.clientWidth - MAP_W * scale) / 2;
+          ty = (viewport.clientHeight - MAP_H * scale) / 2;
+          applyTransform(smooth);
+        }
+
+        function renderRouteOverlay() {
+          if (!routeSvg) return;
+          routeSvg.innerHTML = '';
+          if (!showPins) return;
+
+          const regionsToDraw = (activeRegionId === 'all' || activeRegionId === 'worldfarming')
+            ? MAP_REGIONS.filter((r) => r.path && r.path.length > 1)
+            : MAP_REGIONS.filter((r) => r.id === activeRegionId && r.path && r.path.length > 1);
+
+          const isSingle = regionsToDraw.length === 1;
+          const svgNS = 'http://www.w3.org/2000/svg';
+
+          regionsToDraw.forEach((region) => {
+            const pts = region.path.map(([fx, fy]) => [fx * MAP_W, fy * MAP_H]);
+            const poly = document.createElementNS(svgNS, 'polyline');
+            poly.setAttribute('points', pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+            poly.setAttribute('fill', 'none');
+            poly.setAttribute('stroke', isSingle ? activeTheme.accent1 : activeTheme.gold);
+            poly.setAttribute('stroke-width', isSingle ? '3.4' : '2.1');
+            poly.setAttribute('stroke-linecap', 'round');
+            poly.setAttribute('stroke-linejoin', 'round');
+            poly.setAttribute('stroke-opacity', isSingle ? '0.92' : '0.42');
+            if (!isSingle) {
+              poly.setAttribute('stroke-dasharray', '5 5');
+            }
+            routeSvg.appendChild(poly);
+
+            pts.forEach(([x, y], idx) => {
+              const dot = document.createElementNS(svgNS, 'circle');
+              dot.setAttribute('cx', x.toFixed(1));
+              dot.setAttribute('cy', y.toFixed(1));
+              dot.setAttribute('r', isSingle ? (idx === 0 ? '6.5' : '4.2') : '3.2');
+              dot.setAttribute('fill', idx === 0 ? activeTheme.gold : isSingle ? '#ffffff' : activeTheme.accent1);
+              dot.setAttribute('fill-opacity', isSingle ? '0.96' : '0.78');
+              dot.setAttribute('stroke', '#0b0910');
+              dot.setAttribute('stroke-width', isSingle ? '1.8' : '1');
+              routeSvg.appendChild(dot);
+            });
+          });
+        }
+
+        window.__refreshMapOverlay = renderRouteOverlay;
+
+        // Build clickable markers overlayed directly on the Teyvat PNG
+        MAP_REGIONS.forEach((r) => {
+          if (!r.pin || !markersLayer) return;
+          const marker = document.createElement('button');
+          marker.type = 'button';
+          marker.className = 'map-marker';
+          marker.dataset.regionId = r.id;
+          marker.style.left = `${(r.pin.fx * 100).toFixed(2)}%`;
+          marker.style.top = `${(r.pin.fy * 100).toFixed(2)}%`;
+          marker.innerHTML = `<span class="map-marker-dot"></span><span>${r.label}</span>${r.count ? `<span class="map-marker-count">${r.count}</span>` : ''}`;
+          marker.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectRegion(r.id, true);
+          });
+          markersLayer.appendChild(marker);
+        });
+
+        // Mouse-wheel zoom centered on cursor
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const rect = viewport.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+          zoomAtPoint(scale * factor, cx, cy, false);
+        }, { passive: false });
+
+        // Double-click quick zoom / reset
+        viewport.addEventListener('dblclick', (e) => {
+          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
+          if (scale > fitScale * 1.1) {
+            resetView(true);
+          } else {
+            const rect = viewport.getBoundingClientRect();
+            zoomAtPoint(fitScale * 2.5, e.clientX - rect.left, e.clientY - rect.top, true);
+          }
+        });
+
+        // Mouse drag pan
+        viewport.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          startTx = tx;
+          startTy = ty;
+          viewport.classList.add('dragging');
+          stage.classList.remove('smooth-zoom');
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          tx = startTx + (e.clientX - dragStartX);
+          ty = startTy + (e.clientY - dragStartY);
+          applyTransform(false);
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDragging) return;
+          isDragging = false;
+          viewport.classList.remove('dragging');
+        });
+
+        // Touch drag & two-finger pinch-to-zoom for mobile visitors
+        viewport.addEventListener('touchstart', (e) => {
+          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
+          stage.classList.remove('smooth-zoom');
+          if (e.touches.length === 1) {
+            isDragging = true;
+            dragStartX = e.touches[0].clientX;
+            dragStartY = e.touches[0].clientY;
+            startTx = tx;
+            startTy = ty;
+          } else if (e.touches.length === 2) {
+            isDragging = false;
+            pinchStartDist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            pinchStartScale = scale;
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (e) => {
+          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
+          if (e.touches.length === 1 && isDragging) {
+            e.preventDefault();
+            tx = startTx + (e.touches[0].clientX - dragStartX);
+            ty = startTy + (e.touches[0].clientY - dragStartY);
+            applyTransform(false);
+          } else if (e.touches.length === 2 && pinchStartDist > 0) {
+            e.preventDefault();
+            const dist = Math.hypot(
+              e.touches[0].clientX - e.touches[1].clientX,
+              e.touches[0].clientY - e.touches[1].clientY
+            );
+            const rect = viewport.getBoundingClientRect();
+            const cx = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
+            const cy = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
+            zoomAtPoint(pinchStartScale * (dist / pinchStartDist), cx, cy, false);
+          }
+        }, { passive: false });
+
+        viewport.addEventListener('touchend', () => {
+          isDragging = false;
+          pinchStartDist = 0;
+        });
+
+        // Corner buttons
+        zoomInBtn.addEventListener('click', () => {
+          zoomAtPoint(scale * 1.35, viewport.clientWidth / 2, viewport.clientHeight / 2, true);
+        });
+        zoomOutBtn.addEventListener('click', () => {
+          zoomAtPoint(scale / 1.35, viewport.clientWidth / 2, viewport.clientHeight / 2, true);
+        });
+        if (toggleMarkersBtn) {
+          toggleMarkersBtn.addEventListener('click', () => {
+            showPins = !showPins;
+            toggleMarkersBtn.textContent = showPins ? 'Pins: ON' : 'Pins: OFF';
+            if (markersLayer) markersLayer.style.display = showPins ? 'block' : 'none';
+            renderRouteOverlay();
+          });
+        }
+        resetBtn.addEventListener('click', () => {
+          selectRegion('all', true);
+        });
+
+        // Region pills & marker synchronization
+        function selectRegion(regionId, animateFocus) {
+          const region = MAP_REGIONS.find((r) => r.id === regionId) || MAP_REGIONS[0];
+          activeRegionId = region.id;
+
+          pillsWrap.querySelectorAll('.region-pill').forEach((btn) => {
+            const isActive = btn.dataset.regionId === region.id;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', String(isActive));
+          });
+
+          if (markersLayer) {
+            markersLayer.querySelectorAll('.map-marker').forEach((mk) => {
+              mk.classList.toggle('active', mk.dataset.regionId === region.id);
+            });
+          }
+
+          detailName.textContent = region.title;
+          detailTag.textContent = region.tag;
+          detailDesc.textContent = region.desc;
+          subareaWrap.innerHTML = '';
+          region.subareas.forEach((sa) => {
+            const chip = document.createElement('span');
+            chip.className = 'subarea-chip';
+            chip.textContent = sa;
+            subareaWrap.appendChild(chip);
+          });
+
+          renderRouteOverlay();
+
+          if (animateFocus) {
+            if (region.focus) {
+              focusNormalized(region.focus.relZoom, region.focus.fx, region.focus.fy);
+            } else {
+              resetView(true);
+            }
+          }
+        }
+
+        MAP_REGIONS.forEach((r) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `region-pill${r.id === activeRegionId ? ' active' : ''}`;
+          btn.dataset.regionId = r.id;
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', String(r.id === activeRegionId));
+          btn.textContent = r.label;
+          btn.addEventListener('click', () => selectRegion(r.id, true));
+          pillsWrap.appendChild(btn);
+        });
+
+        // Initial fit & responsive resize handling
+        resetView(false);
+        selectRegion('all', false);
+        window.addEventListener('resize', () => {
+          const prevFit = fitScale;
+          const rel = prevFit > 0 ? scale / prevFit : 1;
+          computeFitScale();
+          scale = Math.min(maxScale, Math.max(minScale, fitScale * rel));
+          applyTransform(false);
+        });
+      })();
 
       // =======================================================================
       // 5. FAQ ACCORDION & SCROLL REVEAL
