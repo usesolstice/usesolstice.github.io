@@ -526,7 +526,51 @@
       align-items: center;
       justify-content: center;
       gap: 12px;
-      margin-bottom: 48px;
+      margin-bottom: 36px;
+    }
+
+    .hero-video-wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto 38px;
+      aspect-ratio: 16 / 9;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #0a0a0c;
+      border: 1px solid rgba(var(--accent-gold-rgb), 0.28);
+      box-shadow:
+        0 34px 90px -24px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(var(--accent-1-rgb), 0.16),
+        0 0 48px -18px rgba(var(--accent-1-rgb), 0.28);
+    }
+
+    .hero-video-wrap.is-expanded,
+    .hero-video-wrap:fullscreen,
+    .hero-video-wrap:-webkit-full-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      margin: 0;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+      z-index: 99999;
+      background: #07060b;
+    }
+
+    body.promo-expanded {
+      overflow: hidden;
+    }
+
+    .hero-video-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #0a0a0c;
     }
 
     .stats-grid {
@@ -561,324 +605,25 @@
     }
 
     /* ==========================================================================
-       5B. INTERACTIVE MAP PREVIEW WIDGET
+       5B. INTERACTIVE TEYVAT MAP PREVIEW (LEAFLET IFRAME SHELL)
        ========================================================================== */
-    .map-frame {
+    .map-frame-shell {
       border-radius: 20px;
       overflow: hidden;
-      background: var(--bg-card);
+      background: #0b0910;
       border: 1px solid var(--border-strong);
       box-shadow:
-        0 30px 80px -24px rgba(0, 0, 0, 0.85),
+        0 30px 80px -24px rgba(0, 0, 0, 0.88),
         0 0 0 1px rgba(var(--accent-1-rgb), 0.18);
+      height: clamp(540px, 74vh, 690px);
     }
 
-    .map-toolbar {
-      min-height: 48px;
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #100c18;
-      border-bottom: 1px solid var(--border-subtle);
-      user-select: none;
-    }
-
-    .map-toolbar-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .map-zoom-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(var(--accent-gold-rgb), 0.12);
-      border: 1px solid rgba(var(--accent-gold-rgb), 0.32);
-      color: var(--accent-gold);
-      font-weight: 700;
-    }
-
-    .map-viewport {
-      position: relative;
+    .map-embed-frame {
       width: 100%;
-      height: clamp(360px, 60vh, 580px);
-      overflow: hidden;
-      background: #12171d;
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .map-viewport.dragging {
-      cursor: grabbing;
-    }
-
-    .map-stage {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 1024px;
-      height: 890px;
-      transform-origin: 0 0;
-      will-change: transform;
-    }
-
-    .map-stage.smooth-zoom {
-      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .map-preview-img {
-      width: 1024px;
-      height: 890px;
+      height: 100%;
+      border: 0;
       display: block;
-      pointer-events: none;
-      user-select: none;
-      -webkit-user-drag: none;
-    }
-
-    .map-route-svg {
-      position: absolute;
-      inset: 0;
-      width: 1024px;
-      height: 890px;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .map-markers-layer {
-      position: absolute;
-      inset: 0;
-      width: 1024px;
-      height: 890px;
-      z-index: 3;
-      pointer-events: none;
-    }
-
-    .map-marker {
-      position: absolute;
-      transform: translate(-50%, -50%) scale(var(--marker-inv-scale, 1));
-      transform-origin: center center;
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px 4px 7px;
-      border-radius: 999px;
-      background: rgba(11, 9, 16, 0.86);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #f5f3f9;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      white-space: nowrap;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
-      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .map-marker:hover {
-      border-color: var(--accent-gold);
-      background: rgba(20, 16, 29, 0.96);
-      color: #ffffff;
-      z-index: 5;
-    }
-
-    .map-marker.active {
-      border-color: rgba(var(--accent-1-rgb), 0.9);
-      background: rgba(var(--accent-1-rgb), 0.26);
-      color: #ffffff;
-      box-shadow: 0 0 0 2px rgba(var(--accent-1-rgb), 0.28), 0 8px 22px rgba(0, 0, 0, 0.65);
-      z-index: 6;
-    }
-
-    .map-marker-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-gold);
-      box-shadow: 0 0 8px var(--accent-gold);
-      flex-shrink: 0;
-    }
-
-    .map-marker.active .map-marker-dot {
-      background: var(--accent-1);
-      box-shadow: 0 0 10px var(--accent-1);
-    }
-
-    .map-marker-count {
-      color: var(--accent-gold);
-      font-size: 0.66rem;
-      opacity: 0.92;
-    }
-
-    .map-controls {
-      position: absolute;
-      right: 14px;
-      bottom: 14px;
-      z-index: 6;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px;
-      border-radius: 12px;
-      background: rgba(11, 9, 16, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .map-ctrl-btn {
-      min-width: 34px;
-      height: 32px;
-      padding: 0 10px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-
-    .map-ctrl-btn:hover {
-      background: rgba(var(--accent-1-rgb), 0.2);
-      border-color: rgba(var(--accent-1-rgb), 0.55);
-      color: #ffffff;
-    }
-
-    .map-ctrl-btn.accent {
-      color: var(--accent-gold);
-      border-color: rgba(var(--accent-gold-rgb), 0.34);
-      background: rgba(var(--accent-gold-rgb), 0.1);
-    }
-
-    .map-ctrl-btn.accent:hover {
-      background: rgba(var(--accent-gold-rgb), 0.22);
-      border-color: rgba(var(--accent-gold-rgb), 0.6);
-      color: #ffffff;
-    }
-
-    .map-hint-chip {
-      position: absolute;
-      left: 14px;
-      bottom: 14px;
-      z-index: 6;
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-secondary);
-      background: rgba(11, 9, 16, 0.84);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      pointer-events: none;
-    }
-
-    .map-regions-bar {
-      padding: 16px 18px 18px;
-      background: rgba(11, 9, 16, 0.62);
-      border-top: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .map-pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .region-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--border-subtle);
-      transition: all 0.16s ease;
-    }
-
-    .region-pill:hover {
-      color: #ffffff;
-      border-color: rgba(var(--accent-gold-rgb), 0.45);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .region-pill.active {
-      color: #ffffff;
-      background: rgba(var(--accent-1-rgb), 0.2);
-      border-color: rgba(var(--accent-1-rgb), 0.6);
-      box-shadow: 0 4px 16px -6px rgba(var(--accent-1-rgb), 0.65);
-    }
-
-    .region-detail-box {
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px 18px;
-    }
-
-    .region-detail-main {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 220px;
-      flex: 1;
-    }
-
-    .region-detail-title {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .region-detail-desc {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .subarea-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .subarea-chip {
-      font-family: var(--font-mono);
-      font-size: 0.69rem;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 7px;
-      background: rgba(var(--accent-gold-rgb), 0.1);
-      border: 1px solid rgba(var(--accent-gold-rgb), 0.28);
-      color: var(--accent-gold);
+      background: #0b0910;
     }
 
     /* ==========================================================================
@@ -2529,6 +2274,18 @@
           </a>
         </div>
 
+        <!-- Promo Video Showcase -->
+        <div class="hero-video-wrap" id="promo-video">
+          <iframe
+            class="hero-video-frame"
+            src="./assets/promo-player.html"
+            title="Solstice Commercial Promo"
+            allow="autoplay; fullscreen"
+            allowfullscreen
+            loading="eager"
+          ></iframe>
+        </div>
+
         <!-- Core Metrics Strip -->
         <div class="stats-grid">
           <div class="card stat-card">
@@ -2552,70 +2309,27 @@
     </section>
 
     <!-- ======================================================================
-         INTERACTIVE MAP & APP PREVIEW (v5.8.3)
+         INTERACTIVE TEYVAT MAP EXPLORER (LEAFLET · v5.8.3)
          ====================================================================== -->
     <section id="map-preview" class="section reveal">
       <div class="container">
         <div class="section-head">
           <span class="eyebrow">INTERACTIVE MAP PREVIEW · v5.8.3</span>
-          <h2 class="section-title">Explore Teyvat Coverage &amp; Sub-Areas</h2>
+          <h2 class="section-title">Explore Teyvat Coverage up to 7.2</h2>
           <p class="section-sub">
-            Scroll to zoom toward your cursor, drag to pan across the full Teyvat map up through 7.2 Novokitezhgrad, or click any region marker or pill below to preview routes and expandable sub-areas.
+            Scroll to zoom, drag to pan, or click any region to fly smoothly across Mondstadt through 7.2 Novokitezhgrad.
           </p>
         </div>
 
-        <div class="map-frame">
-          <div class="map-toolbar">
-            <div class="titlebar-left">
-              <span class="status-pulse"></span>
-              <span class="titlebar-label">Solstice v5.8.3 · Teyvat Map Preview</span>
-              <span class="titlebar-sub">· 567 routes · 76,479 waypoints</span>
-            </div>
-            <div class="map-toolbar-meta">
-              <span class="map-zoom-badge" id="mapZoomReadout">100%</span>
-            </div>
-          </div>
-
-          <div id="mapViewport" class="map-viewport" aria-label="Interactive Teyvat Map Preview">
-            <div id="mapStage" class="map-stage">
-              <img
-                id="mapPreviewImg"
-                class="map-preview-img"
-                src="./assets/teyvat-map.png"
-                width="1024"
-                height="890"
-                alt="Teyvat Interactive Map covering Mondstadt through 7.2 Novokitezhgrad"
-                draggable="false"
-              />
-              <svg id="mapRouteOverlay" class="map-route-svg" viewBox="0 0 1024 890" aria-hidden="true"></svg>
-              <div id="mapMarkersLayer" class="map-markers-layer"></div>
-            </div>
-
-            <div class="map-hint-chip" id="mapHintChip">Scroll to zoom · Drag to pan · Click any region</div>
-
-            <div class="map-controls" role="group" aria-label="Map zoom controls">
-              <button type="button" id="mapZoomInBtn" class="map-ctrl-btn" title="Zoom In" aria-label="Zoom in">+</button>
-              <button type="button" id="mapZoomOutBtn" class="map-ctrl-btn" title="Zoom Out" aria-label="Zoom out">&minus;</button>
-              <button type="button" id="mapToggleMarkersBtn" class="map-ctrl-btn accent" title="Toggle map markers & route overlay">Pins: ON</button>
-              <button type="button" id="mapResetBtn" class="map-ctrl-btn" title="Reset view to fit">Fit / Reset</button>
-            </div>
-          </div>
-
-          <div class="map-regions-bar">
-            <div class="map-pill-list" id="mapRegionPills" role="tablist" aria-label="Region coverage preview"></div>
-            <div class="region-detail-box" id="regionDetailBox">
-              <div class="region-detail-main">
-                <div class="region-detail-title">
-                  <span id="regionDetailName">All Teyvat Regions (Up to 7.2)</span>
-                  <span id="regionDetailTag" class="mini-tag">567 routes · 76,479 waypoints</span>
-                </div>
-                <div id="regionDetailDesc" class="region-detail-desc">
-                  Full TP Pack overhaul covering Mondstadt through Snezhnaya (7.1), 7.2 Novokitezhgrad, Pyroculus, Artifact Routes, and Mass Farm routes.
-                </div>
-              </div>
-              <div id="regionSubareaChips" class="subarea-chips"></div>
-            </div>
-          </div>
+        <div class="map-frame-shell">
+          <iframe
+            id="teyvatMapFrame"
+            class="map-embed-frame"
+            src="./assets/teyvat-map-preview.html"
+            title="Solstice v5.8.3 Interactive Teyvat Map"
+            allow="clipboard-write"
+            loading="lazy"
+          ></iframe>
         </div>
       </div>
     </section>
@@ -4473,487 +4187,6 @@ ${tp1}`;
       });
 
       // =======================================================================
-      // 4B. INTERACTIVE TEYVAT MAP PREVIEW (ZOOM, PAN, TOUCH, MARKERS & ROUTES)
-      // =======================================================================
-      const MAP_W = 1024;
-      const MAP_H = 890;
-
-      const MAP_REGIONS = [
-        {
-          id: 'all',
-          label: 'All Regions',
-          title: 'All Teyvat Regions (Up to 7.2)',
-          tag: '567 routes · 76,479 waypoints',
-          desc: 'Complete TP Pack overhaul covering Mondstadt through Snezhnaya (7.1), 7.2 Novokitezhgrad, Pyroculus, Artifact Routes, and Mass Farm routes.',
-          subareas: ['7.1 Full Teyvat', '7.2 Novokitezhgrad', 'Pyroculus', 'Artifact Routes', 'Mass Farm'],
-          pin: null,
-          focus: null,
-          path: [],
-        },
-        {
-          id: 'mondstadt',
-          label: 'Mondstadt',
-          count: '27',
-          title: 'Mondstadt & Expandable Sub-Areas',
-          tag: '27 routes · Artifact Routes',
-          desc: 'Includes nested Mondstadt sub-areas plus curated Mondstadt & Liyue Artifact Routes.',
-          subareas: ['Dragonspine', 'Temple of Space', 'Windrest Peak', 'Artifact Routes'],
-          pin: { fx: 0.77, fy: 0.495 },
-          focus: { relZoom: 2.75, fx: 0.77, fy: 0.495 },
-          path: [[0.755, 0.405], [0.73, 0.465], [0.79, 0.47], [0.81, 0.495], [0.765, 0.515], [0.815, 0.535], [0.775, 0.555], [0.745, 0.545]],
-        },
-        {
-          id: 'liyue',
-          label: 'Liyue',
-          count: '26',
-          title: 'Liyue & Expandable Sub-Areas',
-          tag: '26 routes · Artifact Routes',
-          desc: 'Full Liyue route pack with Chenyu Vale, Upper & Underground Chasm sub-areas, and Artifact Routes.',
-          subareas: ['Chenyu Vale', 'The Upper Chasm', 'Underground Chasm', 'Artifact Routes'],
-          pin: { fx: 0.675, fy: 0.585 },
-          focus: { relZoom: 2.65, fx: 0.675, fy: 0.585 },
-          path: [[0.64, 0.49], [0.655, 0.53], [0.695, 0.555], [0.675, 0.575], [0.71, 0.61], [0.735, 0.635], [0.685, 0.645], [0.655, 0.65], [0.635, 0.615]],
-        },
-        {
-          id: 'inazuma',
-          label: 'Inazuma',
-          count: '30',
-          title: 'Inazuma & Enkanomiya',
-          tag: '30 routes · Artifact Routes',
-          desc: 'All Inazuma islands with nested Enkanomiya sub-area routes and dedicated Inazuma Artifact Routes.',
-          subareas: ['Enkanomiya', 'Artifact Routes'],
-          pin: { fx: 0.875, fy: 0.82 },
-          focus: { relZoom: 2.55, fx: 0.875, fy: 0.82 },
-          path: [[0.945, 0.755], [0.895, 0.80], [0.84, 0.825], [0.775, 0.82], [0.935, 0.865], [0.865, 0.95]],
-        },
-        {
-          id: 'sumeru',
-          label: 'Sumeru',
-          count: '20',
-          title: 'Sumeru Rainforest & Desert',
-          tag: '20 routes · Artifact Routes',
-          desc: 'Full rainforest & desert specialty/enemy routes paired with dedicated Sumeru Artifact Routes.',
-          subareas: ['Rainforest & Desert', 'Artifact Routes'],
-          pin: { fx: 0.53, fy: 0.675 },
-          focus: { relZoom: 2.5, fx: 0.53, fy: 0.675 },
-          path: [[0.46, 0.57], [0.45, 0.62], [0.495, 0.66], [0.47, 0.73], [0.52, 0.76], [0.545, 0.71], [0.585, 0.675], [0.61, 0.63], [0.58, 0.60]],
-        },
-        {
-          id: 'fontaine',
-          label: 'Fontaine',
-          count: '26',
-          title: 'Fontaine & Sea of Bygone Eras',
-          tag: '26 routes · Sub-Area Nested',
-          desc: 'Complete Fontaine overland & underwater routes with Sea of Bygone Eras nested cleanly underneath.',
-          subareas: ['Sea of Bygone Eras'],
-          pin: { fx: 0.545, fy: 0.455 },
-          focus: { relZoom: 2.8, fx: 0.545, fy: 0.455 },
-          path: [[0.515, 0.36], [0.555, 0.365], [0.59, 0.415], [0.575, 0.465], [0.54, 0.48], [0.505, 0.435], [0.51, 0.51]],
-        },
-        {
-          id: 'natlan',
-          label: 'Natlan',
-          count: '21',
-          title: 'Natlan & Ancient Sacred Mountain',
-          tag: '21 routes · Pyroculus Included',
-          desc: 'Full Natlan pack featuring expandable Ancient Sacred Mountain routes and complete Pyroculus coverage.',
-          subareas: ['Ancient Sacred Mountain', 'Pyroculus'],
-          pin: { fx: 0.27, fy: 0.715 },
-          focus: { relZoom: 2.45, fx: 0.26, fy: 0.71 },
-          path: [[0.065, 0.58], [0.26, 0.62], [0.27, 0.67], [0.23, 0.71], [0.245, 0.765], [0.315, 0.74], [0.345, 0.715], [0.375, 0.695]],
-        },
-        {
-          id: 'nodkrai',
-          label: 'Nod-Krai',
-          count: '23',
-          title: 'Nod-Krai & Expandable Sub-Areas',
-          tag: '23 routes · 7.1 Coverage',
-          desc: 'Up-to-date Nod-Krai routes with Frost Moon and Dunann Deep nested cleanly under the region.',
-          subareas: ['Frost Moon', 'Dunann Deep'],
-          pin: { fx: 0.275, fy: 0.415 },
-          focus: { relZoom: 2.5, fx: 0.275, fy: 0.415 },
-          path: [[0.27, 0.285], [0.325, 0.305], [0.285, 0.335], [0.28, 0.43], [0.23, 0.51], [0.29, 0.52]],
-        },
-        {
-          id: 'snezhnaya',
-          label: 'Snezhnaya',
-          count: '15',
-          title: 'Snezhnaya (7.1 Core)',
-          tag: '15 routes · 7.1 + 7.2',
-          desc: 'Full Snezhnaya northern tundra pack seamlessly linked with 7.2 Novokitezhgrad sub-area routes.',
-          subareas: ['Snezhnaya 7.1', 'Novokitezhgrad (7.2)'],
-          pin: { fx: 0.435, fy: 0.13 },
-          focus: { relZoom: 2.55, fx: 0.47, fy: 0.12 },
-          path: [[0.345, 0.14], [0.39, 0.175], [0.435, 0.145], [0.42, 0.085], [0.475, 0.06], [0.515, 0.08]],
-        },
-        {
-          id: 'novokitezhgrad',
-          label: 'Novokitezhgrad',
-          count: '7.2',
-          title: '7.2 Novokitezhgrad Sub-Area',
-          tag: '7.2 New · Nested under Snezhnaya',
-          desc: 'Dedicated 7.2 Novokitezhgrad expansion routes with verified chest, specialty, and mob waypoints.',
-          subareas: ['Novokitezhgrad (7.2)', 'Snezhnaya Pack'],
-          pin: { fx: 0.59, fy: 0.095 },
-          focus: { relZoom: 3.1, fx: 0.575, fy: 0.10 },
-          path: [[0.535, 0.045], [0.565, 0.095], [0.605, 0.115], [0.645, 0.08], [0.615, 0.065]],
-        },
-        {
-          id: 'worldfarming',
-          label: 'World Farming',
-          title: 'Mass Farm & Artifact Routes',
-          tag: '300 routes · Daily Farming',
-          desc: 'High-efficiency Mass Farm routes (Crab, Crystalfly, Fowl, Raw Meat) and daily Artifact Route presets across Mondstadt & Liyue, Inazuma, and Sumeru.',
-          subareas: ['Crab', 'Crystalfly', 'Fowl', 'Raw Meat', 'Artifact Routes'],
-          pin: null,
-          focus: null,
-          path: [],
-        },
-      ];
-
-      (function initInteractiveMapPreview() {
-        const viewport = document.getElementById('mapViewport');
-        const stage = document.getElementById('mapStage');
-        const routeSvg = document.getElementById('mapRouteOverlay');
-        const markersLayer = document.getElementById('mapMarkersLayer');
-        const zoomReadout = document.getElementById('mapZoomReadout');
-        const hintChip = document.getElementById('mapHintChip');
-        const zoomInBtn = document.getElementById('mapZoomInBtn');
-        const zoomOutBtn = document.getElementById('mapZoomOutBtn');
-        const toggleMarkersBtn = document.getElementById('mapToggleMarkersBtn');
-        const resetBtn = document.getElementById('mapResetBtn');
-        const pillsWrap = document.getElementById('mapRegionPills');
-        const detailName = document.getElementById('regionDetailName');
-        const detailTag = document.getElementById('regionDetailTag');
-        const detailDesc = document.getElementById('regionDetailDesc');
-        const subareaWrap = document.getElementById('regionSubareaChips');
-
-        if (!viewport || !stage) return;
-
-        let fitScale = 0.6;
-        let minScale = 0.6;
-        let maxScale = 3.6;
-        let scale = 0.6;
-        let tx = 0;
-        let ty = 0;
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let startTx = 0;
-        let startTy = 0;
-        let pinchStartDist = 0;
-        let pinchStartScale = 1;
-        let activeRegionId = 'all';
-        let showPins = true;
-
-        function computeFitScale() {
-          const vw = Math.max(200, viewport.clientWidth);
-          const vh = Math.max(200, viewport.clientHeight);
-          fitScale = Math.min(vw / MAP_W, vh / MAP_H) * 0.96;
-          minScale = fitScale;
-          maxScale = fitScale * 6;
-        }
-
-        function clampTransform() {
-          const vw = viewport.clientWidth;
-          const vh = viewport.clientHeight;
-          const mw = MAP_W * scale;
-          const mh = MAP_H * scale;
-          const pad = 36;
-
-          if (mw <= vw) {
-            tx = (vw - mw) / 2;
-          } else {
-            tx = Math.min(pad, Math.max(vw - mw - pad, tx));
-          }
-
-          if (mh <= vh) {
-            ty = (vh - mh) / 2;
-          } else {
-            ty = Math.min(pad, Math.max(vh - mh - pad, ty));
-          }
-        }
-
-        function applyTransform(smooth) {
-          clampTransform();
-          stage.classList.toggle('smooth-zoom', Boolean(smooth));
-          stage.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-
-          // Counter-scale map pins so labels stay crisp and legible at every zoom level
-          const invScale = Math.max(0.32, Math.min(1.65, 1 / scale));
-          stage.style.setProperty('--marker-inv-scale', invScale.toFixed(4));
-
-          const relPct = Math.round((scale / fitScale) * 100);
-          if (zoomReadout) {
-            zoomReadout.textContent = `${relPct}%`;
-          }
-          if (hintChip) {
-            hintChip.textContent = relPct > 105
-              ? 'Drag to pan · Double-click to reset'
-              : 'Scroll to zoom · Drag to pan · Click any region';
-          }
-        }
-
-        function zoomAtPoint(nextScale, cx, cy, smooth) {
-          const clamped = Math.min(maxScale, Math.max(minScale, nextScale));
-          const ratio = clamped / scale;
-          tx = cx - (cx - tx) * ratio;
-          ty = cy - (cy - ty) * ratio;
-          scale = clamped;
-          applyTransform(smooth);
-        }
-
-        function focusNormalized(relZoom, fx, fy) {
-          const vw = viewport.clientWidth;
-          const vh = viewport.clientHeight;
-          scale = Math.min(maxScale, Math.max(minScale, fitScale * relZoom));
-          tx = vw * 0.5 - (fx * MAP_W) * scale;
-          ty = vh * 0.5 - (fy * MAP_H) * scale;
-          applyTransform(true);
-        }
-
-        function resetView(smooth) {
-          computeFitScale();
-          scale = fitScale;
-          tx = (viewport.clientWidth - MAP_W * scale) / 2;
-          ty = (viewport.clientHeight - MAP_H * scale) / 2;
-          applyTransform(smooth);
-        }
-
-        function renderRouteOverlay() {
-          if (!routeSvg) return;
-          routeSvg.innerHTML = '';
-          if (!showPins) return;
-
-          const regionsToDraw = (activeRegionId === 'all' || activeRegionId === 'worldfarming')
-            ? MAP_REGIONS.filter((r) => r.path && r.path.length > 1)
-            : MAP_REGIONS.filter((r) => r.id === activeRegionId && r.path && r.path.length > 1);
-
-          const isSingle = regionsToDraw.length === 1;
-          const svgNS = 'http://www.w3.org/2000/svg';
-
-          regionsToDraw.forEach((region) => {
-            const pts = region.path.map(([fx, fy]) => [fx * MAP_W, fy * MAP_H]);
-            const poly = document.createElementNS(svgNS, 'polyline');
-            poly.setAttribute('points', pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
-            poly.setAttribute('fill', 'none');
-            poly.setAttribute('stroke', isSingle ? activeTheme.accent1 : activeTheme.gold);
-            poly.setAttribute('stroke-width', isSingle ? '3.4' : '2.1');
-            poly.setAttribute('stroke-linecap', 'round');
-            poly.setAttribute('stroke-linejoin', 'round');
-            poly.setAttribute('stroke-opacity', isSingle ? '0.92' : '0.42');
-            if (!isSingle) {
-              poly.setAttribute('stroke-dasharray', '5 5');
-            }
-            routeSvg.appendChild(poly);
-
-            pts.forEach(([x, y], idx) => {
-              const dot = document.createElementNS(svgNS, 'circle');
-              dot.setAttribute('cx', x.toFixed(1));
-              dot.setAttribute('cy', y.toFixed(1));
-              dot.setAttribute('r', isSingle ? (idx === 0 ? '6.5' : '4.2') : '3.2');
-              dot.setAttribute('fill', idx === 0 ? activeTheme.gold : isSingle ? '#ffffff' : activeTheme.accent1);
-              dot.setAttribute('fill-opacity', isSingle ? '0.96' : '0.78');
-              dot.setAttribute('stroke', '#0b0910');
-              dot.setAttribute('stroke-width', isSingle ? '1.8' : '1');
-              routeSvg.appendChild(dot);
-            });
-          });
-        }
-
-        window.__refreshMapOverlay = renderRouteOverlay;
-
-        // Build clickable markers overlayed directly on the Teyvat PNG
-        MAP_REGIONS.forEach((r) => {
-          if (!r.pin || !markersLayer) return;
-          const marker = document.createElement('button');
-          marker.type = 'button';
-          marker.className = 'map-marker';
-          marker.dataset.regionId = r.id;
-          marker.style.left = `${(r.pin.fx * 100).toFixed(2)}%`;
-          marker.style.top = `${(r.pin.fy * 100).toFixed(2)}%`;
-          marker.innerHTML = `<span class="map-marker-dot"></span><span>${r.label}</span>${r.count ? `<span class="map-marker-count">${r.count}</span>` : ''}`;
-          marker.addEventListener('click', (e) => {
-            e.stopPropagation();
-            selectRegion(r.id, true);
-          });
-          markersLayer.appendChild(marker);
-        });
-
-        // Mouse-wheel zoom centered on cursor
-        viewport.addEventListener('wheel', (e) => {
-          e.preventDefault();
-          const rect = viewport.getBoundingClientRect();
-          const cx = e.clientX - rect.left;
-          const cy = e.clientY - rect.top;
-          const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
-          zoomAtPoint(scale * factor, cx, cy, false);
-        }, { passive: false });
-
-        // Double-click quick zoom / reset
-        viewport.addEventListener('dblclick', (e) => {
-          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
-          if (scale > fitScale * 1.1) {
-            resetView(true);
-          } else {
-            const rect = viewport.getBoundingClientRect();
-            zoomAtPoint(fitScale * 2.5, e.clientX - rect.left, e.clientY - rect.top, true);
-          }
-        });
-
-        // Mouse drag pan
-        viewport.addEventListener('mousedown', (e) => {
-          if (e.button !== 0 || e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
-          isDragging = true;
-          dragStartX = e.clientX;
-          dragStartY = e.clientY;
-          startTx = tx;
-          startTy = ty;
-          viewport.classList.add('dragging');
-          stage.classList.remove('smooth-zoom');
-        });
-
-        window.addEventListener('mousemove', (e) => {
-          if (!isDragging) return;
-          tx = startTx + (e.clientX - dragStartX);
-          ty = startTy + (e.clientY - dragStartY);
-          applyTransform(false);
-        });
-
-        window.addEventListener('mouseup', () => {
-          if (!isDragging) return;
-          isDragging = false;
-          viewport.classList.remove('dragging');
-        });
-
-        // Touch drag & two-finger pinch-to-zoom for mobile visitors
-        viewport.addEventListener('touchstart', (e) => {
-          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
-          stage.classList.remove('smooth-zoom');
-          if (e.touches.length === 1) {
-            isDragging = true;
-            dragStartX = e.touches[0].clientX;
-            dragStartY = e.touches[0].clientY;
-            startTx = tx;
-            startTy = ty;
-          } else if (e.touches.length === 2) {
-            isDragging = false;
-            pinchStartDist = Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            );
-            pinchStartScale = scale;
-          }
-        }, { passive: true });
-
-        viewport.addEventListener('touchmove', (e) => {
-          if (e.target.closest('.map-controls') || e.target.closest('.map-marker')) return;
-          if (e.touches.length === 1 && isDragging) {
-            e.preventDefault();
-            tx = startTx + (e.touches[0].clientX - dragStartX);
-            ty = startTy + (e.touches[0].clientY - dragStartY);
-            applyTransform(false);
-          } else if (e.touches.length === 2 && pinchStartDist > 0) {
-            e.preventDefault();
-            const dist = Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            );
-            const rect = viewport.getBoundingClientRect();
-            const cx = ((e.touches[0].clientX + e.touches[1].clientX) / 2) - rect.left;
-            const cy = ((e.touches[0].clientY + e.touches[1].clientY) / 2) - rect.top;
-            zoomAtPoint(pinchStartScale * (dist / pinchStartDist), cx, cy, false);
-          }
-        }, { passive: false });
-
-        viewport.addEventListener('touchend', () => {
-          isDragging = false;
-          pinchStartDist = 0;
-        });
-
-        // Corner buttons
-        zoomInBtn.addEventListener('click', () => {
-          zoomAtPoint(scale * 1.35, viewport.clientWidth / 2, viewport.clientHeight / 2, true);
-        });
-        zoomOutBtn.addEventListener('click', () => {
-          zoomAtPoint(scale / 1.35, viewport.clientWidth / 2, viewport.clientHeight / 2, true);
-        });
-        if (toggleMarkersBtn) {
-          toggleMarkersBtn.addEventListener('click', () => {
-            showPins = !showPins;
-            toggleMarkersBtn.textContent = showPins ? 'Pins: ON' : 'Pins: OFF';
-            if (markersLayer) markersLayer.style.display = showPins ? 'block' : 'none';
-            renderRouteOverlay();
-          });
-        }
-        resetBtn.addEventListener('click', () => {
-          selectRegion('all', true);
-        });
-
-        // Region pills & marker synchronization
-        function selectRegion(regionId, animateFocus) {
-          const region = MAP_REGIONS.find((r) => r.id === regionId) || MAP_REGIONS[0];
-          activeRegionId = region.id;
-
-          pillsWrap.querySelectorAll('.region-pill').forEach((btn) => {
-            const isActive = btn.dataset.regionId === region.id;
-            btn.classList.toggle('active', isActive);
-            btn.setAttribute('aria-selected', String(isActive));
-          });
-
-          if (markersLayer) {
-            markersLayer.querySelectorAll('.map-marker').forEach((mk) => {
-              mk.classList.toggle('active', mk.dataset.regionId === region.id);
-            });
-          }
-
-          detailName.textContent = region.title;
-          detailTag.textContent = region.tag;
-          detailDesc.textContent = region.desc;
-          subareaWrap.innerHTML = '';
-          region.subareas.forEach((sa) => {
-            const chip = document.createElement('span');
-            chip.className = 'subarea-chip';
-            chip.textContent = sa;
-            subareaWrap.appendChild(chip);
-          });
-
-          renderRouteOverlay();
-
-          if (animateFocus) {
-            if (region.focus) {
-              focusNormalized(region.focus.relZoom, region.focus.fx, region.focus.fy);
-            } else {
-              resetView(true);
-            }
-          }
-        }
-
-        MAP_REGIONS.forEach((r) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `region-pill${r.id === activeRegionId ? ' active' : ''}`;
-          btn.dataset.regionId = r.id;
-          btn.setAttribute('role', 'tab');
-          btn.setAttribute('aria-selected', String(r.id === activeRegionId));
-          btn.textContent = r.label;
-          btn.addEventListener('click', () => selectRegion(r.id, true));
-          pillsWrap.appendChild(btn);
-        });
-
-        // Initial fit & responsive resize handling
-        resetView(false);
-        selectRegion('all', false);
-        window.addEventListener('resize', () => {
-          const prevFit = fitScale;
-          const rel = prevFit > 0 ? scale / prevFit : 1;
-          computeFitScale();
-          scale = Math.min(maxScale, Math.max(minScale, fitScale * rel));
-          applyTransform(false);
-        });
-      })();
-
-      // =======================================================================
       // 5. FAQ ACCORDION & SCROLL REVEAL
       // =======================================================================
       document.querySelectorAll('.faq-trigger').forEach((btn) => {
@@ -4987,6 +4220,93 @@ ${tp1}`;
       }
 
       window.addEventListener('resize', () => drawRouteCanvas(1));
+
+      // =======================================================================
+      // 6. PROMO VIDEO FULLSCREEN / VIEWPORT EXPAND CONTROLLER
+      // =======================================================================
+      const promoWrap = document.getElementById('promo-video');
+      const promoIframe = promoWrap ? promoWrap.querySelector('iframe') : null;
+      let promoExpanded = false;
+      let promoEnteredNativeFs = false;
+
+      function notifyPromoExpandState() {
+        if (promoIframe && promoIframe.contentWindow) {
+          promoIframe.contentWindow.postMessage({
+            type: 'solstice-promo-expand-state',
+            expanded: promoExpanded
+          }, '*');
+        }
+      }
+
+      function setPromoExpanded(expand, tryNativeFs) {
+        if (!promoWrap) return;
+        promoExpanded = Boolean(expand);
+        promoWrap.classList.toggle('is-expanded', promoExpanded);
+        document.body.classList.toggle('promo-expanded', promoExpanded);
+
+        if (promoExpanded) {
+          if (tryNativeFs) {
+            const reqFs = promoWrap.requestFullscreen || promoWrap.webkitRequestFullscreen || promoWrap.msRequestFullscreen;
+            if (reqFs) {
+              try {
+                const p = reqFs.call(promoWrap);
+                if (p && typeof p.then === 'function') {
+                  p.then(() => { promoEnteredNativeFs = true; }).catch(() => { promoEnteredNativeFs = false; });
+                }
+              } catch (_) {
+                promoEnteredNativeFs = false;
+              }
+            }
+          }
+        } else {
+          const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+          if (fsEl) {
+            const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+            if (exitFs) {
+              try { Promise.resolve(exitFs.call(document)).catch(() => {}); } catch (_) {}
+            }
+          }
+          promoEnteredNativeFs = false;
+        }
+        notifyPromoExpandState();
+      }
+
+      window.__solsticeTogglePromoExpand = function (forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !promoExpanded;
+        setPromoExpanded(next, true);
+        return promoExpanded;
+      };
+
+      window.addEventListener('message', (e) => {
+        if (!e.data || typeof e.data !== 'object') return;
+        if (e.data.type === 'solstice-promo-toggle-expand') {
+          setPromoExpanded(!promoExpanded, true);
+        } else if (e.data.type === 'solstice-promo-exit-expand') {
+          if (promoExpanded) setPromoExpanded(false, false);
+        }
+      });
+
+      function onParentFullscreenChange() {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl === promoWrap) {
+          promoEnteredNativeFs = true;
+          promoExpanded = true;
+          promoWrap.classList.add('is-expanded');
+          document.body.classList.add('promo-expanded');
+          notifyPromoExpandState();
+        } else if (promoEnteredNativeFs && !fsEl) {
+          promoEnteredNativeFs = false;
+          setPromoExpanded(false, false);
+        }
+      }
+      document.addEventListener('fullscreenchange', onParentFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onParentFullscreenChange);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && promoExpanded && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+          setPromoExpanded(false, false);
+        }
+      });
 
       // Initial simulator render
       renderSimulator(false);
