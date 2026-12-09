@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solstice — Teyvat v7.2 HD Interactive Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-map: #000000;
+      --accent-1: #ef4454;
+      --accent-1-rgb: 239, 68, 84;
+      --gold: #e4be78;
+      --gold-rgb: 228, 190, 120;
+      --text: #f5f3f9;
+      --text-sec: #c2bcd0;
+      --border: rgba(255, 255, 255, 0.14);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-map);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { cursor: pointer; background: none; border: none; font-family: inherit; color: inherit; }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-map);
+    }
+
+    .leaflet-container {
+      background: var(--bg-map);
+      font-family: var(--font-sans);
+    }
+
+    .leaflet-tile {
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    .leaflet-control-attribution { display: none !important; }
+
+    /* Top Region Quick-Jump Bar */
+    .region-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 500;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .reg-btn {
+      pointer-events: auto;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(11, 9, 16, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sec);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.56);
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .reg-btn:hover {
+      border-color: rgba(var(--gold-rgb), 0.55);
+      color: #ffffff;
+      background: rgba(22, 16, 32, 0.96);
+    }
+
+    .reg-btn.active {
+      background: rgba(var(--accent-1-rgb), 0.26);
+      border-color: rgba(var(--accent-1-rgb), 0.8);
+      color: #ffffff;
+    }
+
+    /* Bottom-Left Status & Zoom Pill */
+    .coords-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(11, 9, 16, 0.86);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-sec);
+      pointer-events: none;
+    }
+
+    .coords-pill strong { color: var(--gold); }
+
+    /* Bottom-Right Compact Zoom & Fit Controls */
+    .zoom-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 11px;
+      background: rgba(11, 9, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .z-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .z-btn:hover {
+      background: rgba(var(--accent-1-rgb), 0.22);
+      border-color: rgba(var(--accent-1-rgb), 0.6);
+      color: #ffffff;
+    }
+
+    .z-btn.gold {
+      color: var(--gold);
+      border-color: rgba(var(--gold-rgb), 0.34);
+      background: rgba(var(--gold-rgb), 0.1);
+    }
+
+    .z-btn.gold:hover {
+      background: rgba(var(--gold-rgb), 0.22);
+      border-color: rgba(var(--gold-rgb), 0.65);
+      color: #ffffff;
+    }
+
+    /* Clean Pinpoint Region Markers */
+    .map-pin-anchor {
+      position: relative;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px 3px 7px;
+      border-radius: 999px;
+      background: rgba(11, 9, 16, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f5f3f9;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.72);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .map-pin-anchor:hover,
+    .map-pin-anchor.active {
+      border-color: var(--gold);
+      background: rgba(24, 17, 36, 0.96);
+      color: #ffffff;
+    }
+
+    .map-pin-anchor .d {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      flex-shrink: 0;
+    }
+
+    .map-pin-anchor.active .d {
+      background: var(--accent-1);
+      box-shadow: 0 0 10px var(--accent-1);
+    }
+
+    .map-pin-anchor .c {
+      color: var(--gold);
+      font-size: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .coords-pill { display: none; }
+      .reg-btn { font-size: 10px; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="Interactive Teyvat v7.2 HD Tile Map"></div>
+
+  <div class="region-bar" id="regionBar" role="tablist" aria-label="Jump to Teyvat region"></div>
+
+  <div class="coords-pill" id="coordsPill">Teyvat v7.2 HD · Zoom: <strong>Z10</strong></div>
+
+  <div class="zoom-controls" role="group" aria-label="Map zoom controls">
+    <button type="button" id="btnZoomIn" class="z-btn" title="Zoom in" aria-label="Zoom in">+</button>
+    <button type="button" id="btnZoomOut" class="z-btn" title="Zoom out" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="btnPins" class="z-btn gold" title="Toggle region labels">Labels: ON</button>
+    <button type="button" id="btnFit" class="z-btn" title="Reset view to All Teyvat">Fit</button>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Multi-resolution v7.2 Teyvat HD Tile Pyramid (Zoom 10..15 native 256x256 tiles, up to 7.2 Novokitezhgrad)
+      const TILE_URL = 'https://game-cdn.appsample.com/gim/map-teyvat/v72-rc1/{z}/tile-{x}_{y}.jpg';
+      const BLACK_TILES_JSON = 'https://game-cdn.appsample.com/gim/map-teyvat/v72-rc1/black-tile.json';
+      const BLACK_PX = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+      const TILE_BOUNDS = {
+        10: { minX: -2, maxX: 1, minY: -2, maxY: 2 },
+        11: { minX: -4, maxX: 3, minY: -4, maxY: 5 },
+        12: { minX: -8, maxX: 7, minY: -8, maxY: 11 },
+        13: { minX: -16, maxX: 15, minY: -16, maxY: 22 },
+        14: { minX: -32, maxX: 31, minY: -32, maxY: 43 },
+        15: { minX: -64, maxX: 63, minY: -64, maxY: 86 },
+      };
+
+      // Pinpoint-calibrated v7.2 mercator-degree coordinates (lat = y, lng = x)
+      const ALL_TEYVAT_BOUNDS = L.latLngBounds([-0.46, -0.58], [0.95, 0.68]);
+      const FIT_OPTS = { paddingTopLeft: [18, 54], paddingBottomRight: [18, 46] };
+
+      const REGIONS = [
+        { id: 'all', name: 'All Teyvat', count: '', lat: 0.24, lng: 0.05, zoom: 9 },
+        { id: 'mondstadt', name: 'Mondstadt', count: '27', lat: 0.21, lng: 0.56, zoom: 13 },
+        { id: 'liyue', name: 'Liyue', count: '26', lat: -0.02, lng: 0.41, zoom: 12.5 },
+        { id: 'inazuma', name: 'Inazuma', count: '30', lat: -0.32, lng: 0.49, zoom: 12 },
+        { id: 'sumeru', name: 'Sumeru', count: '20', lat: -0.08, lng: 0.21, zoom: 12 },
+        { id: 'fontaine', name: 'Fontaine', count: '26', lat: 0.29, lng: 0.11, zoom: 13 },
+        { id: 'natlan', name: 'Natlan', count: '21', lat: -0.16, lng: -0.26, zoom: 12 },
+        { id: 'nodkrai', name: 'Nod-Krai', count: '23', lat: 0.22, lng: -0.32, zoom: 12.5 },
+        { id: 'snezhnaya', name: 'Snezhnaya', count: '15', lat: 0.72, lng: -0.17, zoom: 12 },
+        { id: 'novokitezhgrad', name: 'Novokitezhgrad', count: '7.2', lat: 0.85, lng: 0.17, zoom: 13 },
+      ];
+
+      const maxBounds = L.latLngBounds([-1.25, -1.5], [1.75, 1.5]);
+
+      const map = L.map('map', {
+        minZoom: 8.5,
+        maxZoom: 16,
+        zoomSnap: 0.25,
+        zoomDelta: 0.5,
+        zoomControl: false,
+        attributionControl: false,
+        boxZoom: false,
+        maxBounds,
+        maxBoundsViscosity: 0.75,
+      });
+
+      map.fitBounds(ALL_TEYVAT_BOUNDS, FIT_OPTS);
+
+      const blackTiles = new Set();
+
+      const TeyvatV72Layer = L.TileLayer.extend({
+        getTileUrl(c) {
+          const z = c.z;
+          const half = Math.pow(2, z - 1);
+          const tx = c.x - half;
+          const ty = Math.pow(2, z) - 1 - c.y - half;
+          const tb = TILE_BOUNDS[z];
+          if (tb && (tx < tb.minX || tx > tb.maxX || ty < tb.minY || ty > tb.maxY)) {
+            return BLACK_PX;
+          }
+          if (blackTiles.has(`${z}_${tx}_${ty}`)) {
+            return BLACK_PX;
+          }
+          return TILE_URL
+            .replace('{z}', String(z))
+            .replace('{x}', String(tx))
+            .replace('{y}', String(ty));
+        },
+      });
+
+      function mountTileLayer() {
+        new TeyvatV72Layer('', {
+          tileSize: 256,
+          minNativeZoom: 10,
+          maxNativeZoom: 15,
+          minZoom: 8.5,
+          maxZoom: 16,
+          noWrap: true,
+          keepBuffer: 4,
+          errorTileUrl: BLACK_PX,
+        }).addTo(map);
+      }
+
+      // Load black-tile manifest first (eliminates empty ocean 404 requests) with fast fallback
+      Promise.race([
+        fetch(BLACK_TILES_JSON)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((json) => {
+            if (json && json.data && typeof json.data === 'object') {
+              for (const [z, list] of Object.entries(json.data)) {
+                if (typeof list === 'string') {
+                  for (const xy of list.split(',')) {
+                    if (xy) blackTiles.add(`${z}_${xy}`);
+                  }
+                }
+              }
+            }
+          })
+          .catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 1400)),
+      ]).then(mountTileLayer);
+
+      const pinsLayer = L.layerGroup().addTo(map);
+      let showPins = true;
+      let activeId = 'all';
+
+      const regionBar = document.getElementById('regionBar');
+      const coordsPill = document.getElementById('coordsPill');
+      const btnPins = document.getElementById('btnPins');
+
+      function updateHud() {
+        const z = map.getZoom();
+        const hdLabel = z >= 13 ? `HD Z${z}` : `Z${z}`;
+        coordsPill.innerHTML = `Teyvat v7.2 · Scroll to zoom · <strong>${hdLabel}</strong>`;
+      }
+
+      function setActive(id) {
+        activeId = id;
+        regionBar.querySelectorAll('.reg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.id === id);
+        });
+        renderPins();
+      }
+
+      function flyRegion(id) {
+        const reg = REGIONS.find((r) => r.id === id) || REGIONS[0];
+        setActive(reg.id);
+        if (reg.id === 'all') {
+          map.flyToBounds(ALL_TEYVAT_BOUNDS, { ...FIT_OPTS, duration: 0.6 });
+        } else {
+          map.flyTo([reg.lat, reg.lng], reg.zoom, { duration: 0.65 });
+        }
+      }
+
+      function renderPins() {
+        pinsLayer.clearLayers();
+        if (!showPins) return;
+        REGIONS.forEach((r) => {
+          if (r.id === 'all') return;
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="map-pin-anchor${r.id === activeId ? ' active' : ''}"><span class="d"></span><span>${r.name}</span><span class="c">${r.count}</span></div>`,
+            iconSize: [0, 0],
+            iconAnchor: [0, 0],
+          });
+          L.marker([r.lat, r.lng], { icon, interactive: true })
+            .on('click', () => flyRegion(r.id))
+            .addTo(pinsLayer);
+        });
+      }
+
+      REGIONS.forEach((r) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `reg-btn${r.id === activeId ? ' active' : ''}`;
+        btn.dataset.id = r.id;
+        btn.textContent = r.name;
+        btn.addEventListener('click', () => flyRegion(r.id));
+        regionBar.appendChild(btn);
+      });
+
+      document.getElementById('btnZoomIn').addEventListener('click', () => map.zoomIn());
+      document.getElementById('btnZoomOut').addEventListener('click', () => map.zoomOut());
+      document.getElementById('btnFit').addEventListener('click', () => flyRegion('all'));
+      btnPins.addEventListener('click', () => {
+        showPins = !showPins;
+        btnPins.textContent = showPins ? 'Labels: ON' : 'Labels: OFF';
+        renderPins();
+      });
+
+      map.on('zoomend', updateHud);
+      renderPins();
+      updateHud();
+    })();
+  </script>
+</body>
+</html>
