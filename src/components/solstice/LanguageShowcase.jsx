@@ -1,0 +1,132 @@
+import { useState } from "react";
+import { Image } from "@/components/ui/image";
+import { ASSETS, LANGUAGES } from "@/lib/solstice-data";
+import GlassCard from "./GlassCard";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+
+const PILL = {
+  EN: "EN",
+  ZH: "中文",
+  JA: "日本語",
+  RU: "РУС",
+  ID: "ID",
+  PT: "PT-BR",
+  ES: "ES",
+  TH: "ไทย",
+  VI: "VI",
+  FIL: "FIL",
+  HI: "HI",
+};
+
+export default function LanguageShowcase() {
+  const [activeCode, setActiveCode] = useState("EN");
+  const active = LANGUAGES.find((language) => language.code === activeCode) || LANGUAGES[0];
+
+  return (
+    <section id="languages" className="relative px-4 py-20 sm:px-6 sm:py-24">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="11 languages"
+          title="Official naming, in your own language."
+          description="Characters, weapons, ascension materials, local specialties, enemies and regions all follow the official game client — never machine phonetics, never a translated guess."
+        />
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
+          <Reveal>
+            <GlassCard spotlight={false} className="rounded-3xl p-5 sm:p-6">
+              <div className="flex items-center gap-4">
+                <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full border border-sol-gold/25"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 animate-spin-slow rounded-full border border-dashed border-white/10"
+                  />
+                  <Image
+                    src={ASSETS.world}
+                    alt="Teyvat globe emblem"
+                    className="h-11 w-11"
+                    fittingType="fit"
+                  />
+                </div>
+                <div>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/75">
+                    Language pack
+                  </p>
+                  <p className="mt-1 text-[13px] text-sol-mist">
+                    Tap a language to preview an ascension card and its export label.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+                {LANGUAGES.map((language) => (
+                  <button
+                    key={language.code}
+                    type="button"
+                    onClick={() => setActiveCode(language.code)}
+                    aria-pressed={activeCode === language.code}
+                    className={`min-h-[44px] rounded-xl border px-2 font-mono text-[11px] transition-colors duration-300 ${
+                      activeCode === language.code
+                        ? "border-sol-gold/50 bg-sol-gold/10 text-sol-ink"
+                        : "border-white/10 bg-white/[0.02] text-sol-mist hover:border-white/25 hover:text-sol-ink"
+                    }`}
+                  >
+                    {PILL[language.code] || language.code}
+                  </button>
+                ))}
+              </div>
+
+              <p className="mt-4 font-mono text-[9.5px] leading-relaxed text-sol-mist/70">
+                Language packs swap UI labels and in-game names together, so a route exported in ไทย still
+                reads correctly in the game client.
+              </p>
+            </GlassCard>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <GlassCard spotlight={false} className="rounded-3xl p-5 sm:p-6">
+              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.22em] text-sol-mist">
+                <span>Ascension card</span>
+                <span className="text-sol-gold/80">{active.code}</span>
+              </div>
+
+              <div key={active.code} className="fade-swap mt-5">
+                <p className="font-display text-[30px] font-bold leading-none tracking-[-0.03em] text-sol-ink">{active.char}</p>
+                <p className="mt-2 font-mono text-[10px] text-sol-mist">Lv. 40 → 90 · {active.ui}</p>
+
+                <dl className="mt-5 space-y-2.5">
+                  {[
+                    { label: "Region", value: active.region },
+                    { label: "Specialty", value: `${active.mat} × 168` },
+                    { label: "Export", value: "TP_<n>.json" },
+                  ].map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-baseline justify-between gap-4 border-b border-white/[0.06] pb-2"
+                    >
+                      <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-sol-mist">
+                        {row.label}
+                      </dt>
+                      <dd className="text-right font-mono text-[12px] text-sol-ink/90">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <div className="mt-5 flex items-center gap-2 rounded-lg border border-sol-gold/25 bg-sol-gold/[0.06] px-3 py-2">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sol-live" />
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-sol-gold">
+                  {active.fallback ? "Official client default naming" : "100% official HoYoverse naming"}
+                </p>
+              </div>
+            </GlassCard>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}

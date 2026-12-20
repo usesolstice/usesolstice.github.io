@@ -1,0 +1,366 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 260 26% 5%;
+    --foreground: 20 27% 95%;
+    --card: 260 24% 7%;
+    --card-foreground: 20 27% 95%;
+    --popover: 260 24% 7%;
+    --popover-foreground: 20 27% 95%;
+    --primary: 354 84% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 260 20% 12%;
+    --secondary-foreground: 20 27% 95%;
+    --muted: 260 20% 12%;
+    --muted-foreground: 300 6% 62%;
+    --accent: 260 20% 14%;
+    --accent-foreground: 20 27% 95%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 260 12% 20%;
+    --input: 260 12% 20%;
+    --ring: 36 64% 68%;
+    --chart-1: 354 84% 60%;
+    --chart-2: 36 87% 50%;
+    --chart-3: 36 64% 68%;
+    --chart-4: 158 64% 52%;
+    --chart-5: 300 30% 45%;
+    --radius: 0.75rem;
+    --font-heading: "Plus Jakarta Sans", "Inter", "Noto Sans Thai", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Inter", "Noto Sans Thai", system-ui, sans-serif;
+    --font-body: "Inter", "Noto Sans Thai", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sidebar-background: 260 24% 6%;
+    --sidebar-foreground: 20 27% 95%;
+    --sidebar-primary: 354 84% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 260 20% 12%;
+    --sidebar-accent-foreground: 20 27% 95%;
+    --sidebar-border: 260 12% 18%;
+    --sidebar-ring: 36 64% 68%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    background-color: #0b0910;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: #0b0910;
+    color: #f7f1ee;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  [lang="th"] {
+    font-family: "Noto Sans Thai", var(--font-body);
+  }
+
+  h3, h4 {
+    font-family: var(--font-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgba(239, 68, 84, 0.32);
+    color: #f7f1ee;
+  }
+
+  :focus-visible {
+    outline: 2px solid #e4be78;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .glass {
+    background: rgba(20, 16, 26, 0.72);
+    backdrop-filter: blur(20px) saturate(130%);
+    -webkit-backdrop-filter: blur(20px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-deep {
+    background: rgba(16, 12, 24, 0.82);
+    backdrop-filter: blur(24px) saturate(130%);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .ink-gold {
+    background-image: linear-gradient(100deg, #f7f1ee 0%, #e4be78 42%, #f59e0b 72%, #ef4454 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ink-crimson {
+    background-image: linear-gradient(120deg, #ef4454 0%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .cta-grad {
+    background-image: linear-gradient(135deg, #ef4454 0%, #f59e0b 100%);
+  }
+
+  .hairline {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, 0.4) 50%, transparent 66%);
+    transform: translate3d(-130%, 0, 0);
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .sheen:hover::after {
+    transform: translate3d(130%, 0, 0);
+  }
+
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 46s linear infinite;
+    will-change: transform;
+  }
+
+  .marquee-track[data-reverse="true"] {
+    animation-direction: reverse;
+  }
+
+  .marquee-wrap:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.05;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .rule-gold {
+    height: 1px;
+    background-image: linear-gradient(90deg, transparent, rgba(228, 190, 120, 0.5), transparent);
+  }
+
+  .sol-leaflet-map.leaflet-container {
+    background: #000000;
+    font-family: var(--font-body);
+  }
+
+  .sol-leaflet-map .leaflet-tile {
+    image-rendering: -webkit-optimize-contrast;
+  }
+
+  .sol-leaflet-map .leaflet-control-attribution {
+    display: none !important;
+  }
+
+  .sol-map-tooltip.leaflet-tooltip {
+    background: rgba(18, 13, 26, 0.95);
+    border: 1px solid rgba(228, 190, 120, 0.35);
+    color: #f7f1ee;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.35;
+    box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 1);
+  }
+
+  .sol-map-tooltip.leaflet-tooltip-top::before {
+    border-top-color: rgba(228, 190, 120, 0.35);
+  }
+
+  .sol-map-tooltip.leaflet-tooltip-bottom::before {
+    border-bottom-color: rgba(228, 190, 120, 0.35);
+  }
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes ringDraw {
+  from { stroke-dashoffset: 905; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ringDrawInner {
+  from { stroke-dashoffset: 660; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes flareBurst {
+  0% { opacity: 0; transform: scale(0.35); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(2.8); }
+}
+
+@keyframes tickSweep {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0); }
+  25% { opacity: 0.75; }
+  75% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate3d(0, -18px, 0); }
+}
+
+@keyframes traceDash {
+  to { stroke-dashoffset: -240; }
+}
+
+.intro-ring { stroke-dasharray: 905; animation: ringDraw 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.intro-ring-inner { stroke-dasharray: 660; animation: ringDrawInner 1.25s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards; }
+.intro-flare { animation: flareBurst 0.9s ease-out 0.85s forwards; opacity: 0; }
+.intro-tick { animation: tickSweep 1.5s ease-in-out infinite; }
+.trace-line { animation: traceDash 6s linear infinite; }
+
+@keyframes routeDraw {
+  from { stroke-dashoffset: 1200; }
+  to { stroke-dashoffset: 0; }
+}
+
+.route-draw { animation: routeDraw 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+@keyframes pathReveal {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.path-reveal { animation: pathReveal 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+@keyframes tabIn {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.tab-enter { animation: tabIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes fadeSwap {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.fade-swap { animation: fadeSwap 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes scanDown {
+  0% { transform: translate3d(0, -20%, 0); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translate3d(0, 900%, 0); opacity: 0; }
+}
+
+.scanline-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(228, 190, 120, 0.75), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.group:hover .scanline-line {
+  animation: scanDown 1.3s ease-in-out;
+}
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Checkout modal spring entrance */
+@keyframes checkoutModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.checkout-modal-enter {
+  animation: checkoutModalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Solstice thin obsidian scrollbar */
+.sol-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+.sol-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sol-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sol-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+.sol-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}

@@ -1,0 +1,43 @@
+import { Image } from "@/components/ui/image";
+import { ASSETS } from "@/lib/solstice-data";
+import FeatureCard from "../FeatureCard";
+
+const SCENE_IDS = ["3", "5", "6", "9", "101", "102", "103"];
+
+export default function RerollCard() {
+  return (
+    <FeatureCard
+      eyebrow="Reroll pack"
+      title="Reroll and full-clear, already routed"
+      copy="22 dedicated reroll and all-in-one clear routes, each stamped with the exact per-map sceneId it belongs to."
+      badge="22 routes"
+    >
+      <div className="flex items-center gap-3">
+        <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
+          <Image src={ASSETS.primogem} alt="Primogem" className="h-12 w-12" fittingType="fit" />
+        </div>
+        <div>
+          <p className="font-display text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-sol-ink">22</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-sol-mist">routes included</p>
+        </div>
+      </div>
+
+      <ul className="mt-4 space-y-1.5 font-mono text-[10.5px] text-sol-mist">
+        <li>Reroll Pack</li>
+        <li>All-in-One Maps</li>
+        <li>Guide subtabs</li>
+      </ul>
+
+      <div className="mt-3 flex flex-wrap gap-1">
+        {SCENE_IDS.map((scene) => (
+          <span
+            key={scene}
+            className="rounded border border-sol-gold/25 bg-sol-gold/[0.08] px-1.5 py-0.5 font-mono text-[8.5px] text-sol-gold"
+          >
+            {scene}
+          </span>
+        ))}
+      </div>
+    </FeatureCard>
+  );
+}
