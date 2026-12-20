@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Image } from "@/components/ui/image";
+import { useI18n } from "@/lib/i18n";
 import { ASSETS, LANGUAGES } from "@/lib/solstice-data";
+import CountryFlag from "./CountryFlag";
 import GlassCard from "./GlassCard";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
@@ -20,6 +22,7 @@ const PILL = {
 };
 
 export default function LanguageShowcase() {
+  const { t } = useI18n();
   const [activeCode, setActiveCode] = useState("EN");
   const active = LANGUAGES.find((language) => language.code === activeCode) || LANGUAGES[0];
 
@@ -27,9 +30,9 @@ export default function LanguageShowcase() {
     <section id="languages" className="relative px-4 py-20 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="11 languages"
-          title="Official naming, in your own language."
-          description="Characters, weapons, ascension materials, local specialties, enemies and regions all follow the official game client — never machine phonetics, never a translated guess."
+          eyebrow={t.features.langEyebrow}
+          title={t.features.langTitle}
+          description={t.features.langDesc}
         />
 
         <div className="mt-12 grid gap-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
@@ -54,10 +57,10 @@ export default function LanguageShowcase() {
                 </div>
                 <div>
                   <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/75">
-                    Language pack
+                    {t.features.langPack}
                   </p>
                   <p className="mt-1 text-[13px] text-sol-mist">
-                    Tap a language to preview an ascension card and its export label.
+                    {t.features.langTap}
                   </p>
                 </div>
               </div>
@@ -69,13 +72,14 @@ export default function LanguageShowcase() {
                     type="button"
                     onClick={() => setActiveCode(language.code)}
                     aria-pressed={activeCode === language.code}
-                    className={`min-h-[44px] rounded-xl border px-2 font-mono text-[11px] transition-colors duration-300 ${
+                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-1.5 font-mono text-[11px] transition-colors duration-300 ${
                       activeCode === language.code
                         ? "border-sol-gold/50 bg-sol-gold/10 text-sol-ink"
                         : "border-white/10 bg-white/[0.02] text-sol-mist hover:border-white/25 hover:text-sol-ink"
                     }`}
                   >
-                    {PILL[language.code] || language.code}
+                    <CountryFlag code={language.code} className="h-2.5 w-[15px]" />
+                    <span>{PILL[language.code] || language.code}</span>
                   </button>
                 ))}
               </div>

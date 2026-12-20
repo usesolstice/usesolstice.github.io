@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import GlassCard from "./GlassCard";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
@@ -38,15 +39,16 @@ const COVERAGE_STATS = [
 ];
 
 export default function RegionCoverage() {
+  const { t } = useI18n();
   const rows = [REGION_CHIPS.slice(0, 7), REGION_CHIPS.slice(7, 14), REGION_CHIPS.slice(14)];
 
   return (
     <section id="coverage" className="relative overflow-hidden py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <SectionHeading
-          eyebrow="Region coverage"
-          title="21 regions and sub-regions, mapped end to end."
-          description="From Mondstadt's first chest to Novokitezhgrad, every map Solstice ships has been walked, plotted and re-checked by hand — newest regions included."
+          eyebrow={t.features.covEyebrow}
+          title={t.features.covTitle}
+          description={t.features.covDesc}
         />
       </div>
 
@@ -68,7 +70,7 @@ export default function RegionCoverage() {
               <GlassCard spotlight={false} className="rounded-xl px-4 py-4 text-center">
                 <p className="font-display text-[24px] font-bold leading-none tracking-[-0.03em] tabular-nums text-sol-ink">{stat.value}</p>
                 <p className="mt-2 font-mono text-[8.5px] uppercase leading-tight tracking-[0.16em] text-sol-mist">
-                  {stat.label}
+                  {t.features.covStats[index] || stat.label}
                 </p>
               </GlassCard>
             </Reveal>
@@ -76,7 +78,7 @@ export default function RegionCoverage() {
         </div>
 
         <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-sol-mist/70">
-          Strict local specialty region locking · no cross-region drift
+          {t.features.covFoot}
         </p>
       </div>
     </section>

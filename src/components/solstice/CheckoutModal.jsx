@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 import { ArrowUpRight, CreditCard, ShieldCheck, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useI18n } from "@/lib/i18n";
 import { BRAND } from "@/lib/solstice-assets";
 import { LINKS } from "@/lib/solstice-data";
 
 export default function CheckoutModal({ open, onClose }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
@@ -48,23 +51,22 @@ export default function CheckoutModal({ open, onClose }) {
             style={{ background: "radial-gradient(circle, rgba(245,158,11,0.22), transparent 70%)" }}
           />
 
-          {/* Header */}
           <div className="relative flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <Image src={BRAND.logo} alt="Solstice" className="h-5 w-[86px] shrink-0" fittingType="fit" />
                 <span className="rounded-full border border-sol-gold/35 bg-sol-gold/10 px-2.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] tabular-nums text-sol-gold">
-                  €1 Lifetime
+                  {t.checkout.badge}
                 </span>
               </div>
               <h3
                 id="checkout-modal-title"
                 className="mt-3 font-display text-[22px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-sol-ink sm:text-[24px]"
               >
-                Get Solstice — €1 Lifetime
+                {t.checkout.title}
               </h3>
               <p className="mt-1 text-[12.5px] leading-relaxed text-sol-mist">
-                One-time payment · Instant lifetime access &amp; every future update included
+                {t.checkout.desc}
               </p>
             </div>
 
@@ -78,9 +80,7 @@ export default function CheckoutModal({ open, onClose }) {
             </button>
           </div>
 
-          {/* 2 Payment Option Cards */}
           <div className="relative mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {/* Option 1: Stripe (Recommended / Instant) */}
             <a
               href={LINKS.stripe}
               target="_blank"
@@ -92,7 +92,7 @@ export default function CheckoutModal({ open, onClose }) {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-white">
-                  Recommended · Instant
+                  {t.checkout.stripeBadge}
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-white/90 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </div>
@@ -102,16 +102,15 @@ export default function CheckoutModal({ open, onClose }) {
                   <CreditCard className="h-4 w-4" />
                 </span>
                 <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-white">
-                  Pay with Stripe
+                  {t.checkout.stripeTitle}
                 </span>
               </div>
 
               <p className="mt-2.5 text-[12px] leading-snug text-white/90">
-                Card, Apple Pay, Google Pay &amp; global checkout
+                {t.checkout.stripeSub}
               </p>
             </a>
 
-            {/* Option 2: FunPay (Marketplace / Buyer Protected) */}
             <a
               href={LINKS.funpay}
               target="_blank"
@@ -120,7 +119,7 @@ export default function CheckoutModal({ open, onClose }) {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full border border-sol-gold/30 bg-sol-gold/10 px-2 py-0.5 font-mono text-[8.5px] font-semibold uppercase tracking-[0.1em] text-sol-gold">
-                  Buyer Protected
+                  {t.checkout.funpayBadge}
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 text-sol-mist transition-all duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sol-gold" />
               </div>
@@ -130,17 +129,16 @@ export default function CheckoutModal({ open, onClose }) {
                   <ShieldCheck className="h-4 w-4" />
                 </span>
                 <span className="font-display text-[17px] font-bold tracking-[-0.02em] text-sol-ink">
-                  Pay with FunPay
+                  {t.checkout.funpayTitle}
                 </span>
               </div>
 
               <p className="mt-2.5 text-[12px] leading-snug text-sol-mist">
-                Escrow-protected checkout · Great for CIS / RU &amp; regional cards
+                {t.checkout.funpaySub}
               </p>
             </a>
           </div>
 
-          {/* Compact Thai Buyer Strip */}
           <div className="relative mt-4 flex flex-col gap-2.5 rounded-2xl border border-sol-gold/20 bg-[linear-gradient(120deg,rgba(228,190,120,0.08),rgba(239,68,84,0.06))] px-3.5 py-3 sm:flex-row sm:items-center">
             <p lang="th" className="flex-1 text-pretty text-[12px] leading-relaxed text-sol-ink/90">
               🇹🇭 คนไทยที่อยากซื้อ Solstice ทัก DM มาได้เลยครับ! รองรับการโอนผ่านบัญชีไทย / TrueMoney Wallet
@@ -151,7 +149,7 @@ export default function CheckoutModal({ open, onClose }) {
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-sol-gold/40 bg-sol-gold/15 px-3 py-1.5 text-[11.5px] font-semibold text-sol-gold transition-colors hover:border-sol-gold/75 hover:bg-sol-gold/25 hover:text-sol-ink"
             >
-              Join Discord
+              {t.checkout.joinDiscord}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>

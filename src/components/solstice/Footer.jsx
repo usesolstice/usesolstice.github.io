@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, MessageCircle, Pause, Play } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useI18n } from "@/lib/i18n";
 import { BRAND } from "@/lib/solstice-assets";
 import { LINKS } from "@/lib/solstice-data";
 import { TABS } from "@/lib/solstice-tabs";
 import { applyMotionPreference, readMotionPreference } from "@/lib/motion";
 
 export default function Footer({ onSelect }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -46,8 +48,7 @@ export default function Footer({ onSelect }) {
               <Image src={BRAND.logo} alt="Solstice" className="h-6 w-[108px]" fittingType="fit" />
             </button>
             <p className="mt-3 text-[12.5px] leading-relaxed text-sol-mist">
-              The desktop route manager for people who farm seriously. Built and maintained by Exodus,
-              shipped as a €1 lifetime license.
+              {t.footer.tagline}
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -58,7 +59,7 @@ export default function Footer({ onSelect }) {
                 className="inline-flex items-center gap-2 rounded-full border border-white/12 px-3.5 py-1.5 text-[12px] text-sol-ink/85 transition-colors hover:border-sol-gold/45 hover:text-sol-ink"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                Join Discord
+                {t.footer.joinDiscord}
               </a>
               <button
                 type="button"
@@ -66,14 +67,14 @@ export default function Footer({ onSelect }) {
                 className="inline-flex items-center gap-2 rounded-full border border-white/12 px-3.5 py-1.5 font-mono text-[11px] text-sol-mist transition-colors hover:border-sol-gold/45 hover:text-sol-ink"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-sol-live" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? "Handle copied" : LINKS.handle}
+                {copied ? t.footer.copied : LINKS.handle}
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">Tabs</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">{t.footer.colTabs}</p>
               <ul className="mt-2.5 space-y-1.5">
                 {TABS.map((tab) => (
                   <li key={tab.id}>
@@ -82,7 +83,7 @@ export default function Footer({ onSelect }) {
                       onClick={() => onSelect(tab.id)}
                       className="text-[12px] text-sol-mist transition-colors hover:text-sol-ink"
                     >
-                      {tab.label}
+                      {t.nav.tabs[tab.id] || tab.label}
                     </button>
                   </li>
                 ))}
@@ -90,7 +91,7 @@ export default function Footer({ onSelect }) {
             </div>
 
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">Product</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">{t.footer.colProduct}</p>
               <ul className="mt-2.5 space-y-1.5">
                 <li>
                   <button
@@ -98,7 +99,7 @@ export default function Footer({ onSelect }) {
                     onClick={() => onSelect("pricing")}
                     className="text-[12px] text-sol-mist transition-colors hover:text-sol-ink"
                   >
-                    €1 lifetime
+                    {t.footer.lifetime}
                   </button>
                 </li>
                 <li>
@@ -115,7 +116,7 @@ export default function Footer({ onSelect }) {
                     }}
                     className="text-[12px] text-sol-mist transition-colors hover:text-sol-ink"
                   >
-                    Free sample packs
+                    {t.footer.samples}
                   </button>
                 </li>
                 <li>
@@ -124,14 +125,14 @@ export default function Footer({ onSelect }) {
                     onClick={() => onSelect("features")}
                     className="text-[12px] text-sol-mist transition-colors hover:text-sol-ink"
                   >
-                    11 language packs
+                    {t.footer.langPacks}
                   </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">Links</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.24em] text-sol-gold/70">{t.footer.colLinks}</p>
               <ul className="mt-2.5 space-y-1.5">
                 <li>
                   <a
@@ -140,7 +141,7 @@ export default function Footer({ onSelect }) {
                     rel="noreferrer"
                     className="text-[12px] text-sol-mist transition-colors hover:text-sol-ink"
                   >
-                    Discord invite ↗
+                    {t.footer.discordInvite}
                   </a>
                 </li>
               </ul>
@@ -163,10 +164,10 @@ export default function Footer({ onSelect }) {
               className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-sol-mist transition-colors hover:border-sol-gold/40 hover:text-sol-ink"
             >
               {reduced ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-              Motion {reduced ? "off" : "on"}
+              {reduced ? t.footer.motionOff : t.footer.motionOn}
             </button>
             <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-sol-mist/60">
-              Not affiliated with HoYoverse
+              {t.footer.disclaimer}
             </p>
           </div>
         </div>

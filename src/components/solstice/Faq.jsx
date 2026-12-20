@@ -4,23 +4,25 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { FAQ, LINKS } from "@/lib/solstice-data";
+import { useI18n } from "@/lib/i18n";
+import { LINKS } from "@/lib/solstice-data";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 
 export default function Faq() {
+  const { t } = useI18n();
   return (
     <section id="faq" className="relative px-4 py-20 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-3xl">
         <SectionHeading
-          eyebrow="FAQ"
-          title="The questions before the €1."
-          description="Straight answers, no sales script. If something is still unclear, the Discord is open."
+          eyebrow={t.faq.eyebrow}
+          title={t.faq.title}
+          description={t.faq.desc}
         />
 
         <Reveal delay={100} className="mt-10">
           <Accordion type="single" collapsible className="space-y-2.5">
-            {FAQ.map((item, index) => (
+            {t.faq.items.map((item, index) => (
               <AccordionItem
                 key={item.q}
                 value={`faq-${index}`}
@@ -38,16 +40,16 @@ export default function Faq() {
         </Reveal>
 
         <p className="mt-7 text-center text-[12.5px] text-sol-mist">
-          Something else?{" "}
+          {t.faq.moreStart}
           <a
             href={LINKS.discord}
             target="_blank"
             rel="noreferrer"
             className="text-sol-gold/90 underline decoration-sol-gold/30 underline-offset-4 transition-colors hover:text-sol-gold"
           >
-            Ask in the Discord
-          </a>{" "}
-          — build notes and support are public.
+            {t.faq.moreLink}
+          </a>
+          {t.faq.moreEnd}
         </p>
       </div>
     </section>

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { Minus, Plus, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 import GlassCard from "../GlassCard";
 import Reveal from "../Reveal";
 import SectionHeading from "../SectionHeading";
@@ -13,6 +14,7 @@ const MODES = [
 ];
 
 export default function RouteEngineTab() {
+  const { t } = useI18n();
   const mapRef = useRef(null);
   const [mode, setMode] = useState("smoothed");
   const [excludedRegions, setExcludedRegions] = useState([]);
@@ -39,27 +41,27 @@ export default function RouteEngineTab() {
 
   const stats = [
     {
-      label: "Travel Distance",
+      label: t.routeEngine.stats[0],
       value: `${metrics.distance.toLocaleString("en-US")} m`,
       tone: raw ? "text-sol-crimson" : "text-sol-live",
     },
     {
-      label: "Path Crossings",
+      label: t.routeEngine.stats[1],
       value: String(metrics.crossings),
       tone: metrics.crossings === 0 ? "text-sol-live" : "text-[#f87171]",
     },
     {
-      label: "Sharp Reversals",
+      label: t.routeEngine.stats[2],
       value: String(metrics.reversals),
       tone: metrics.reversals <= 2 ? "text-sol-live" : "text-[#f87171]",
     },
     {
-      label: "Overlap Nodes Removed",
+      label: t.routeEngine.stats[3],
       value: String(metrics.overlapRemovedCount),
       tone: "text-sol-gold",
     },
     {
-      label: "% Saved",
+      label: t.routeEngine.stats[4],
       value: `−${metrics.savedPercent}%`,
       tone: metrics.savedPercent > 0 ? "text-sol-live" : "text-sol-mist",
     },
@@ -80,9 +82,9 @@ export default function RouteEngineTab() {
     <section className="relative px-4 py-10 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Route engine"
-          title="Straight lines across the real Teyvat map."
-          description="Every waypoint below uses Solstice's exact 1:1 world-to-map projection on the full Teyvat map. Toggle the raw pack order against the smoothed run and watch crossings, reversals, overlap dedupe and real meter distances recompute live."
+          eyebrow={t.routeEngine.eyebrow}
+          title={t.routeEngine.title}
+          description={t.routeEngine.desc}
         />
 
         <Reveal delay={100} className="mt-9">
@@ -90,7 +92,7 @@ export default function RouteEngineTab() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-sol-mist">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sol-live" />
-                {metrics.liveNodes} live nodes
+                {metrics.liveNodes} {t.routeEngine.liveNodes}
               </span>
 
               <div className="relative ml-auto flex rounded-full border border-white/10 bg-black/40 p-1">
@@ -112,7 +114,7 @@ export default function RouteEngineTab() {
                       mode === entry.id ? "text-white" : "text-sol-mist hover:text-sol-ink"
                     }`}
                   >
-                    {entry.label}
+                    {entry.id === "raw" ? t.routeEngine.raw : t.routeEngine.smoothed}
                   </button>
                 ))}
               </div>
@@ -142,7 +144,7 @@ export default function RouteEngineTab() {
                   onClick={() => mapRef.current?.fitRoute()}
                   className="rounded-lg border border-white/10 bg-white/[0.02] px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-sol-mist transition-colors hover:border-sol-gold/40 hover:text-sol-ink"
                 >
-                  Fit
+                  {t.routeEngine.fit}
                 </button>
               </div>
             </div>
@@ -184,13 +186,13 @@ export default function RouteEngineTab() {
                   );
                 })}
                 <span className="font-mono text-[8.5px] uppercase tracking-[0.12em] text-sol-mist/70">
-                  green = included · red = excluded
+                  {t.routeEngine.legend}
                 </span>
               </div>
 
               <div className="flex items-center gap-2 lg:ml-auto">
                 <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-sol-mist">
-                  Start from Point #
+                  {t.routeEngine.startFrom}
                 </span>
                 <button
                   type="button"

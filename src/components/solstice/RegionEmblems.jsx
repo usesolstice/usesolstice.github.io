@@ -1,4 +1,5 @@
 import { Image } from "@/components/ui/image";
+import { useI18n } from "@/lib/i18n";
 import GlassCard from "./GlassCard";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
@@ -16,13 +17,14 @@ const TEXT_ONLY = [
 ];
 
 export default function RegionEmblems() {
+  const { t } = useI18n();
   return (
     <section id="regions" className="relative px-4 py-16 sm:px-6 sm:py-20">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Region emblems"
-          title="Every map, with the emblem it ships under."
-          description="Nine main regions, their sub-regions, and World Farming — the same icons the sidebar uses in the desktop app."
+          eyebrow={t.features.emblemsEyebrow}
+          title={t.features.emblemsTitle}
+          description={t.features.emblemsDesc}
         />
 
         <div className="mt-10 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
@@ -38,7 +40,7 @@ export default function RegionEmblems() {
                 <div className="min-w-0">
                   <p className="truncate text-[12.5px] font-medium text-sol-ink">{region.name}</p>
                   <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-sol-mist/70">
-                    {region.sub ? "Sub-region" : "Main region"}
+                    {region.sub ? t.features.subRegion : t.features.mainRegion}
                   </p>
                 </div>
               </GlassCard>
@@ -56,7 +58,7 @@ export default function RegionEmblems() {
             </span>
           ))}
           <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-sol-gold/70">
-            21 regions &amp; sub-regions total
+            {t.features.emblemsTotal}
           </span>
         </div>
       </div>

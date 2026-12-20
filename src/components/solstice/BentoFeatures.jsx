@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 import DualExportCard from "./cards/DualExportCard";
@@ -8,13 +9,14 @@ import TimersCard from "./cards/TimersCard";
 import QuickSearchCard from "./cards/QuickSearchCard";
 
 export default function BentoFeatures() {
+  const { t } = useI18n();
   return (
     <section id="features" className="relative px-4 py-20 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="The daily driver"
-          title="Every tool you actually open, in one window."
-          description="Export, queue, smooth, calculate, time and search — Solstice replaces the folder of scripts and the spreadsheet you keep next to it."
+          eyebrow={t.features.bentoEyebrow}
+          title={t.features.bentoTitle}
+          description={t.features.bentoDesc}
         />
 
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-6">

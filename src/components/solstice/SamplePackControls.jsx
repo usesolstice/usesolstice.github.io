@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { useI18n } from "@/lib/i18n";
 import { BRAND } from "@/lib/solstice-assets";
 
 const BASE = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
@@ -35,9 +36,9 @@ export function SampleToast({ message }) {
 }
 
 export function SamplePackControls({ onNotify }) {
+  const { t } = useI18n();
   return (
     <div className="mt-5">
-      {/* Compact Sample Preview Pill */}
       <div className="flex items-center gap-3 rounded-2xl border border-sol-gold/25 bg-[rgba(14,11,22,0.72)] p-2.5">
         <div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl border border-sol-gold/30 bg-[radial-gradient(circle_at_50%_35%,rgba(245,158,11,0.18),rgba(14,11,20,0.92))] p-1">
           <Image src={SAMPLE_PACK.icon} alt={SAMPLE_PACK.name} className="h-full w-full object-contain" fittingType="fit" />
@@ -46,66 +47,58 @@ export function SamplePackControls({ onNotify }) {
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] leading-snug">
             <span className="font-semibold text-sol-ink">{SAMPLE_PACK.name}</span>
             <span className="text-sol-mist/50">·</span>
-            <span className="text-sol-gold/90">{SAMPLE_PACK.regionLabel}</span>
+            <span className="text-sol-gold/90">{t.sample.regionLabel}</span>
           </p>
           <p className="mt-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] text-sol-mist">
-            {SAMPLE_PACK.pointsCount} pts · Hand-Crafted &amp; Smoothed
+            {SAMPLE_PACK.pointsCount} {t.sample.meta}
           </p>
         </div>
       </div>
 
-      {/* Two direct 1-click download buttons */}
       <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         <a
           href={SAMPLE_PACK.antiaddictUrl}
           download={SAMPLE_PACK.antiaddictDownload}
-          onClick={() => onNotify?.("Downloading Flockingweed sample for AntiAddict…")}
+          onClick={() => onNotify?.(t.sample.toastAA)}
           className="group flex items-center gap-2.5 rounded-xl border border-sol-crimson/40 bg-[linear-gradient(135deg,rgba(239,68,84,0.16),rgba(245,158,11,0.10))] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-sol-gold/60 hover:bg-[linear-gradient(135deg,rgba(239,68,84,0.24),rgba(245,158,11,0.16))] hover:shadow-[0_10px_28px_-14px_rgba(239,68,84,0.9)]"
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sol-crimson/45 bg-sol-crimson/15 text-sol-gold transition-colors group-hover:bg-sol-crimson/25 group-hover:text-white">
             <Download className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12px] font-semibold text-sol-ink">
-              Download for AntiAddict
-            </span>
-            <span className="block truncate font-mono text-[8.5px] text-sol-mist">
-              TP_&lt;n&gt;.json · sceneId: 3
-            </span>
+            <span className="block truncate text-[12px] font-semibold text-sol-ink">{t.sample.dlAA}</span>
+            <span className="block truncate font-mono text-[8.5px] text-sol-mist">{t.sample.dlAASub}</span>
           </span>
         </a>
 
         <a
           href={SAMPLE_PACK.unicoreUrl}
           download={SAMPLE_PACK.unicoreDownload}
-          onClick={() => onNotify?.("Downloading Flockingweed waypoints.json for Unicore…")}
+          onClick={() => onNotify?.(t.sample.toastUni)}
           className="group flex items-center gap-2.5 rounded-xl border border-sol-gold/30 bg-white/[0.04] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-sol-gold/60 hover:bg-sol-gold/[0.10] hover:shadow-[0_10px_28px_-14px_rgba(228,190,120,0.6)]"
         >
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sol-gold/35 bg-sol-gold/10 text-sol-gold transition-colors group-hover:bg-sol-gold/20 group-hover:text-sol-ink">
             <Download className="h-3.5 w-3.5" />
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12px] font-semibold text-sol-ink">
-              Download for Unicore
-            </span>
-            <span className="block truncate font-mono text-[8.5px] text-sol-mist">
-              Ready-to-drop JSON
-            </span>
+            <span className="block truncate text-[12px] font-semibold text-sol-ink">{t.sample.dlUni}</span>
+            <span className="block truncate font-mono text-[8.5px] text-sol-mist">{t.sample.dlUniSub}</span>
           </span>
         </a>
       </div>
 
-      {/* Quick Install Hint */}
       <div className="mt-3 space-y-1 rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2 text-[11px] leading-snug text-sol-mist">
         <p>
-          <span className="font-semibold text-sol-ink/85">AntiAddict:</span> Extract{" "}
-          <code className="font-mono text-[10px] text-sol-gold/90">Flockingweed.zip</code> into your
-          AntiAddict teleports folder.
+          <span className="font-semibold text-sol-ink/85">{t.sample.hintAA1}</span>{" "}
+          {t.sample.hintAA2}
+          <code className="font-mono text-[10px] text-sol-gold/90">Flockingweed.zip</code>
+          {t.sample.hintAA3}
         </p>
         <p>
-          <span className="font-semibold text-sol-ink/85">Unicore:</span> Drop{" "}
-          <code className="font-mono text-[10px] text-sol-gold/90">waypoints.json</code> straight into
-          your Unicore folder.
+          <span className="font-semibold text-sol-ink/85">{t.sample.hintUni1}</span>{" "}
+          {t.sample.hintUni2}
+          <code className="font-mono text-[10px] text-sol-gold/90">waypoints.json</code>
+          {t.sample.hintUni3}
         </p>
       </div>
     </div>
@@ -113,6 +106,7 @@ export function SamplePackControls({ onNotify }) {
 }
 
 export function SampleDownloadModal({ open, onClose, onGoToPricing }) {
+  const { t } = useI18n();
   const [toast, setToast] = useState(null);
   const timerRef = useRef(null);
 
@@ -166,16 +160,16 @@ export function SampleDownloadModal({ open, onClose, onGoToPricing }) {
             <div className="relative flex items-start justify-between gap-3">
               <div>
                 <p className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-sol-gold/85">
-                  Free Sample Pack · €0
+                  {t.sample.modalEyebrow}
                 </p>
                 <h3
                   id="sample-modal-title"
                   className="mt-1 font-display text-[22px] font-bold leading-tight tracking-[-0.03em] text-sol-ink"
                 >
-                  Test Solstice before buying.
+                  {t.sample.modalTitle}
                 </h3>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-sol-mist">
-                  No signup, no card — grab the hand-crafted Snezhnaya route and drop it straight in.
+                  {t.sample.modalDesc}
                 </p>
               </div>
               <button
@@ -194,14 +188,14 @@ export function SampleDownloadModal({ open, onClose, onGoToPricing }) {
 
             <div className="relative mt-4 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5">
               <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-sol-mist/75">
-                Hand-plotted · €1 full lifetime unlock
+                {t.sample.modalFoot}
               </span>
               <button
                 type="button"
                 onClick={onGoToPricing}
                 className="shrink-0 text-[12px] font-semibold text-sol-gold transition-colors hover:text-sol-ink"
               >
-                View Pricing &amp; FAQ →
+                {t.sample.viewPricing}
               </button>
             </div>
           </div>

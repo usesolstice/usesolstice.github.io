@@ -11,6 +11,7 @@ import OverviewTab from "@/components/solstice/tabs/OverviewTab";
 import PricingTab from "@/components/solstice/tabs/PricingTab";
 import RouteEngineTab from "@/components/solstice/tabs/RouteEngineTab";
 import { useTabs } from "@/lib/useTabs";
+import { LanguageProvider } from "@/lib/i18n";
 
 const TAB_VIEWS = {
   overview: OverviewTab,
@@ -27,20 +28,22 @@ export default function App() {
   const TabView = TAB_VIEWS[tab] || OverviewTab;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-sol-void text-sol-ink">
-      <IntroPreloader />
-      <AmbientBackdrop />
-      <TabNav tab={tab} onSelect={setTab} onOpenCheckout={openCheckout} />
+    <LanguageProvider>
+      <div className="relative min-h-screen overflow-x-hidden bg-sol-void text-sol-ink">
+        <IntroPreloader />
+        <AmbientBackdrop />
+        <TabNav tab={tab} onSelect={setTab} onOpenCheckout={openCheckout} />
 
-      <main className="relative z-10 pt-[7.1rem] sm:pt-[7.4rem]">
-        <div key={tab} className="tab-enter">
-          <TabView onSelect={setTab} onOpenCheckout={openCheckout} />
-          <NextTabPill tab={tab} onSelect={setTab} />
-        </div>
-      </main>
+        <main className="relative z-10 pt-[7.1rem] sm:pt-[7.4rem]">
+          <div key={tab} className="tab-enter">
+            <TabView onSelect={setTab} onOpenCheckout={openCheckout} />
+            <NextTabPill tab={tab} onSelect={setTab} />
+          </div>
+        </main>
 
-      <Footer onSelect={setTab} />
-      <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
-    </div>
+        <Footer onSelect={setTab} />
+        <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} />
+      </div>
+    </LanguageProvider>
   );
 }

@@ -1,8 +1,10 @@
+import { useI18n } from "@/lib/i18n";
 import Counter from "./Counter";
 import GlassCard from "./GlassCard";
 import { STATS } from "@/lib/solstice-data";
 
 export default function StatsStrip() {
+  const { t } = useI18n();
   return (
     <section aria-label="Solstice in numbers" className="relative px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
@@ -19,9 +21,11 @@ export default function StatsStrip() {
                   <Counter value={stat.value} suffix={stat.suffix} />
                 </dd>
                 <dt className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.2em] text-sol-gold/75">
-                  {stat.label}
+                  {t.stats[index]?.label || stat.label}
                 </dt>
-                <p className="mt-1 text-[10.5px] text-sol-mist/70">{stat.note}</p>
+                <p className="mt-1 text-[10.5px] text-sol-mist/70">
+                  {t.stats[index]?.note || stat.note}
+                </p>
               </div>
             ))}
           </dl>
