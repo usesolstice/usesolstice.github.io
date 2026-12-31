@@ -13,9 +13,9 @@ const FILES = [
 export default function DualExportCard() {
   return (
     <FeatureCard
-      eyebrow="Native triple export"
-      title="AntiAddict, Unicore and Slash, all native"
-      copy="Output TP_<n>.json folders with stamped sceneIds, swap a single Unicore waypoints.json, or auto-scan <Genshin>\\S-GI-Next\\teleports for 1-by-1 Slash solstice.json — all reversible."
+      eyebrow="Native quad export"
+      title="AntiAddict, Unicore, Slash & Shika, all native"
+      copy="Output AntiAddict TP_<n>.json folders with stamped sceneIds, swap Unicore waypoints.json, auto-scan Slash S-GI-Next\\teleports (solstice.json), or wipe & paste flat Shika TP_<n>.json directly into .shikahub\\shika\\teleports."
       badge="v5.9.0"
     >
       <div className="rounded-xl border border-white/[0.07] bg-black/35 p-3">
@@ -57,6 +57,17 @@ export default function DualExportCard() {
         </span>
         <span className="ml-auto flex items-center gap-1 text-[9.5px] text-sol-mist">
           <Undo2 className="h-3 w-3 text-sol-rose" /> auto-scan · 1-by-1
+        </span>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-amber-500/35 bg-amber-500/[0.09] px-2.5 py-2 font-mono text-[10px] text-sol-ink/90">
+        <Image src={BRAND.providers.shika} alt="Shika" className="h-4 w-4 rounded-sm" fittingType="fit" />
+        <span>TP_1.json</span>
+        <span className="rounded border border-amber-500/35 bg-black/35 px-1.5 py-0.5 text-[8px] text-amber-300">
+          .shikahub
+        </span>
+        <span className="ml-auto flex items-center gap-1 text-[9.5px] text-sol-mist">
+          <Undo2 className="h-3 w-3 text-amber-300" /> wipe &amp; swap · undo
         </span>
       </div>
     </FeatureCard>

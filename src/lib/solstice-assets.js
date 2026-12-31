@@ -16,6 +16,7 @@ export const BRAND = {
     antiaddict: asset("assets/emblems/antiaddict-logo.png"),
     unicore: asset("assets/emblems/unicore-logo.png"),
     slash: asset("assets/emblems/slash-logo.png"),
+    shika: asset("assets/emblems/shika-logo.png"),
   },
   enemies: {
     mutated_chimera: asset("assets/monsters/chimeric_winged_lion.png"),

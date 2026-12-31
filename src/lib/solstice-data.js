@@ -83,7 +83,7 @@ export const CHANGELOG_RELEASES = [
     version: "v5.9.0",
     badge: "Latest",
     date: "Current Release",
-    summary: "Bloodmoon Obsidian default theme, Teyvat Expedition Atlas, split Sumeru sub-regions, added missing sub-regions (Wingspan Peak) & waypoints, 43 verified 1-WP World Bosses, and native Slash support.",
+    summary: "Bloodmoon Obsidian default theme, Teyvat Expedition Atlas, split Sumeru sub-regions, added missing sub-regions (Wingspan Peak) & waypoints, 43 verified 1-WP World Bosses, and native Slash & Shika providers.",
     items: [
       {
         title: "Bloodmoon default + theme-reactive logo",
@@ -98,8 +98,8 @@ export const CHANGELOG_RELEASES = [
         copy: "Dedicated Bosses subtab with 1-waypoint arenas, 16 Elite reclassifications, and full bidirectional cooldown sync.",
       },
       {
-        title: "Native Slash (sgi-teleports) provider",
-        copy: "Auto-scans your Genshin directory for S-GI-Next\\teleports, swaps solstice.json 1-by-1 with .solstice.bak undo, plus manual folder picker.",
+        title: "Native Slash & Shika providers (4-way switcher)",
+        copy: "Auto-scans <Genshin>\\S-GI-Next\\teleports for 1-by-1 Slash solstice.json (with .solstice.bak undo) and %USERPROFILE%\\.shikahub\\shika\\teleports for direct flat Shika TP_<n>.json (auto-wipes old TPs with .solstice-shika.bak undo).",
       },
     ],
   },
@@ -151,8 +151,8 @@ export const CHANGELOG_RELEASES = [
 
 export const FAQ = [
   {
-    q: "Does it support AntiAddict, Unicore, and Slash?",
-    a: "Yes — all three are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping, Unicore gets a 1-click waypoints.json swap with Undo, and Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo and automatic game-directory scanning (Slash API coming later).",
+    q: "Does it support AntiAddict, Unicore, Slash, and Shika?",
+    a: "Yes — all four are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping, Unicore gets a 1-click waypoints.json swap with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo).",
   },
   {
     q: "Do I need to pay again for future updates?",

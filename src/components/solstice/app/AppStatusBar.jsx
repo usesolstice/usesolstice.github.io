@@ -4,6 +4,7 @@ const EXPORTERS = {
   antiaddict: { label: "AntiAddict", detail: "TP_<n>.json · sceneId auto-stamped", icon: BRAND.providers.antiaddict },
   unicore: { label: "Unicore", detail: "waypoints.json · 1-click Undo", icon: BRAND.providers.unicore },
   slash: { label: "Slash", detail: "solstice.json (sgi-teleports) · 1-click Undo", icon: BRAND.providers.slash },
+  shika: { label: "Shika", detail: "TP_<n>.json · auto-wipe & Undo", icon: BRAND.providers.shika },
 };
 
 export default function AppStatusBar({ exporter, onExporter, smartStack, smoothRoute, onSmartStack, onSmoothRoute, onExport }) {

@@ -167,9 +167,11 @@ export default function AppQueueView({
       ? "1 merged waypoints.json · 1-click Undo backup"
       : exporter === "slash"
         ? "1 merged solstice.json (sgi-teleports v1) · .solstice.bak Undo"
-        : smartStack
-          ? "1 merged All-in-One folder · TP_<n>.json (sceneId auto-stamped)"
-          : `${queue.length} per-item subfolder${queue.length === 1 ? "" : "s"} · TP_<n>.json`;
+        : exporter === "shika"
+          ? "Flat TP_<n>.json directly in .shikahub\\shika\\teleports · auto-wipe & Undo"
+          : smartStack
+            ? "1 merged All-in-One folder · TP_<n>.json (sceneId auto-stamped)"
+            : `${queue.length} per-item subfolder${queue.length === 1 ? "" : "s"} · TP_<n>.json`;
 
   const handleSavePreset = () => {
     if (!queue.length) return;
@@ -203,6 +205,10 @@ export default function AppQueueView({
       const folderLabel = smartStack ? "1 merged folder" : `${queue.length} subfolder${queue.length === 1 ? "" : "s"}`;
       onNotify?.(
         `Built AntiAddict ${folderLabel} · ${visiblePoints.length} TP_<n>.json points · sceneId auto-stamped`,
+      );
+    } else if (exporter === "shika") {
+      onNotify?.(
+        `Swapped Shika directly in .shikahub\\shika\\teleports · ${visiblePoints.length} TP_<n>.json files (old TPs wiped · Undo saved)`,
       );
     } else if (exporter === "slash") {
       onNotify?.(

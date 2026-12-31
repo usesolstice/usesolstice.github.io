@@ -596,9 +596,11 @@ export default function SolsticeDesktop() {
           notify(
             exporter === "antiaddict"
               ? `Exported TP_1.json · sceneId 103 stamped · ${queue.length} route${queue.length === 1 ? "" : "s"}`
-              : exporter === "slash"
-                ? `Swapped Slash solstice.json (sgi-teleports) · .solstice.bak saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`
-                : `Exported waypoints.json · Undo backup saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`,
+              : exporter === "shika"
+                ? `Swapped Shika flat TP_<n>.json directly in .shikahub\\shika\\teleports (old TPs wiped · .solstice-shika.bak saved) · ${queue.length} route${queue.length === 1 ? "" : "s"}`
+                : exporter === "slash"
+                  ? `Swapped Slash solstice.json (sgi-teleports) · .solstice.bak saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`
+                  : `Exported waypoints.json · Undo backup saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`,
           )
         }
       />

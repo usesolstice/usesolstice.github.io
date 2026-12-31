@@ -109,7 +109,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore & Slash",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Up to v7.3",
       "titleStart": "Stop Digging Through ",
       "titleAccent": "Messy TP Folders.",
@@ -241,7 +241,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict, Unicore & Slash (sgi-teleports) export",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -255,7 +255,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore & Slash (sgi-teleports) ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -286,7 +286,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Download for Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Extract ",
+      "hintShika3": " directly into %USERPROFILE%\\.shikahub\\shika\\teleports (replace old TPs).",
+      "toastShika": "Downloading Flockingweed TP_<n>.json pack for Shika…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -309,7 +315,7 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support AntiAddict, Unicore, and Slash?",
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
           "a": "Yes — all three are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, and Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo and automatic game-directory scanning (Slash API coming later)."
         },
         {
@@ -372,7 +378,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "原生支持 AntiAddict 与 Unicore",
+      "badgeMid": "血月 UI · 原生支持 AntiAddict、Unicore、Slash 与 Shika",
       "badgeEnd": "更新至 v7.3",
       "titleStart": "告别翻找",
       "titleAccent": "杂乱的 TP 文件夹。",
@@ -549,7 +555,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash：",
       "hintSlash2": "将 ",
       "hintSlash3": " 放入 <Genshin Impact game>\\S-GI-Next\\teleports。",
-      "toastSlash": "正在下载适用于 Slash 的 Flockingweed solstice.json…"
+      "toastSlash": "正在下载适用于 Slash 的 Flockingweed solstice.json…",
+      "dlShika": "下载 Shika 版",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika：",
+      "hintShika2": "将 ",
+      "hintShika3": " 直接解压至 %USERPROFILE%\\.shikahub\\shika\\teleports（覆盖旧 TP）。",
+      "toastShika": "正在下载适用于 Shika 的 Flockingweed TP_<n>.json 包…"
     },
     "checkout": {
       "badge": "€1 永久版",
@@ -635,7 +647,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "AntiAddict・Unicore ネイティブ対応",
+      "badgeMid": "Bloodmoon UI · AntiAddict / Unicore / Slash / Shika 対応",
       "badgeEnd": "v7.3 対応",
       "titleStart": "散らかった TP フォルダ探しは、",
       "titleAccent": "もう終わりにしよう。",
@@ -812,7 +824,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "",
       "hintSlash3": " を <Genshin Impact game>\\S-GI-Next\\teleports に配置します。",
-      "toastSlash": "Slash 用 Flockingweed solstice.json をダウンロード中…"
+      "toastSlash": "Slash 用 Flockingweed solstice.json をダウンロード中…",
+      "dlShika": "Shika 版をダウンロード",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "",
+      "hintShika3": " を %USERPROFILE%\\.shikahub\\shika\\teleports 直下に展開してください（旧 TP は置換）。",
+      "toastShika": "Shika 用 Flockingweed TP_<n>.json をダウンロード中…"
     },
     "checkout": {
       "badge": "€1 買い切り",
@@ -898,7 +916,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Нативный AntiAddict и Unicore",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash и Shika",
       "badgeEnd": "До v7.3",
       "titleStart": "Хватит копаться в ",
       "titleAccent": "бардачных TP-папках.",
@@ -1075,7 +1093,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Поместите ",
       "hintSlash3": " в <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Загрузка Flockingweed solstice.json для Slash…"
+      "toastSlash": "Загрузка Flockingweed solstice.json для Slash…",
+      "dlShika": "Скачать для Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Распакуйте ",
+      "hintShika3": " прямо в %USERPROFILE%\\.shikahub\\shika\\teleports (заменив старые TP).",
+      "toastShika": "Скачивание набора Flockingweed TP_<n>.json для Shika…"
     },
     "checkout": {
       "badge": "€1 Навсегда",
@@ -1161,7 +1185,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Native AntiAddict, Unicore & Slash",
+      "badgeMid": "UI Bloodmoon · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Hingga v7.3",
       "titleStart": "Berhenti Menggali ",
       "titleAccent": "Folder TP Berantakan.",
@@ -1307,7 +1331,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Masukkan sampel ke folder Anda, jalankan, dan bandingkan langsung.",
       "freeIncludes": [
         "Rute sampel siap pakai",
-        "Siap untuk AntiAddict, Unicore & Slash",
+        "Siap untuk AntiAddict, Unicore, Slash & Shika",
         "Tanpa daftar & kartu"
       ],
       "thaiLabel": "Pembeli\nThailand",
@@ -1338,7 +1362,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Unduh untuk Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Ekstrak ",
+      "hintShika3": " langsung ke %USERPROFILE%\\.shikahub\\shika\\teleports (ganti TP lama).",
+      "toastShika": "Mengunduh paket Flockingweed TP_<n>.json untuk Shika…"
     },
     "checkout": {
       "badge": "€1 Selamanya",
@@ -1424,7 +1454,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "AntiAddict e Unicore Nativos",
+      "badgeMid": "UI Bloodmoon · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Até v7.3",
       "titleStart": "Pare de Procurar em ",
       "titleAccent": "Pastas TP Bagunçadas.",
@@ -1601,7 +1631,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Baixar para Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Extraia ",
+      "hintShika3": " diretamente para %USERPROFILE%\\.shikahub\\shika\\teleports (substitui TPs antigos).",
+      "toastShika": "Baixando pacote Flockingweed TP_<n>.json para Shika…"
     },
     "checkout": {
       "badge": "€1 Vitalício",
@@ -1687,7 +1723,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "AntiAddict y Unicore Nativos",
+      "badgeMid": "UI Bloodmoon · AntiAddict, Unicore, Slash y Shika",
       "badgeEnd": "Hasta v7.3",
       "titleStart": "Deja de Buscar en ",
       "titleAccent": "Carpetas TP Caóticas.",
@@ -1864,7 +1900,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Descargar para Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Extrae ",
+      "hintShika3": " directamente en %USERPROFILE%\\.shikahub\\shika\\teleports (reemplaza TPs anteriores).",
+      "toastShika": "Descargando paquete Flockingweed TP_<n>.json para Shika…"
     },
     "checkout": {
       "badge": "€1 de por vida",
@@ -1950,7 +1992,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "รองรับ AntiAddict, Unicore & Slash แท้",
+      "badgeMid": "Bloodmoon UI · รองรับ AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "อัปเดตถึง v7.3",
       "titleStart": "เลิกเสียเวลาคุ้ยหาใน ",
       "titleAccent": "โฟลเดอร์ TP ที่รกๆ.",
@@ -2127,7 +2169,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "ดาวน์โหลดสำหรับ Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "แตกไฟล์ ",
+      "hintShika3": " ลงใน %USERPROFILE%\\.shikahub\\shika\\teleports โดยตรง (แทนที่ TP เก่า)",
+      "toastShika": "กำลังดาวน์โหลด Flockingweed TP_<n>.json สำหรับ Shika…"
     },
     "checkout": {
       "badge": "€1 ตลอดชีพ",
@@ -2213,7 +2261,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Hỗ trợ gốc AntiAddict, Unicore & Slash",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Tới v7.3",
       "titleStart": "Ngừng Lục Lọi ",
       "titleAccent": "Thư Mục TP Lộn Xộn.",
@@ -2359,7 +2407,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Thả gói dùng thử vào thư mục và so sánh trực tiếp với lộ trình bạn đang dùng.",
       "freeIncludes": [
         "Gói dùng thử sẵn sàng chạy",
-        "Hỗ trợ AntiAddict, Unicore & Slash",
+        "Hỗ trợ AntiAddict, Unicore, Slash & Shika",
         "Không cần đăng ký"
       ],
       "thaiLabel": "Khách\nThái Lan",
@@ -2390,7 +2438,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Tải cho Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Giải nén ",
+      "hintShika3": " trực tiếp vào %USERPROFILE%\\.shikahub\\shika\\teleports (thay thế TP cũ).",
+      "toastShika": "Đang tải gói Flockingweed TP_<n>.json cho Shika…"
     },
     "checkout": {
       "badge": "€1 Trọn đời",
@@ -2476,7 +2530,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Native AntiAddict, Unicore & Slash",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Hanggang v7.3",
       "titleStart": "Itigil ang Paghahanap sa ",
       "titleAccent": "Magulong TP Folders.",
@@ -2653,7 +2707,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "I-download para sa Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "I-extract ang ",
+      "hintShika3": " direkta sa %USERPROFILE%\\.shikahub\\shika\\teleports (palitan ang lumang TP).",
+      "toastShika": "Dina-download ang Flockingweed TP_<n>.json para sa Shika…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -2739,7 +2799,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "नेटिव AntiAddict और Unicore",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash व Shika",
       "badgeEnd": "v7.3 तक",
       "titleStart": "बिखरे हुए ",
       "titleAccent": "TP फ़ोल्डर्स में खोजना बंद करें।",
@@ -2916,7 +2976,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Shika के लिए डाउनलोड करें",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "",
+      "hintShika3": " को सीधे %USERPROFILE%\\.shikahub\\shika\\teleports में निकालें (पुराने TP बदलें)।",
+      "toastShika": "Shika के लिए Flockingweed TP_<n>.json डाउनलोड हो रहा है…"
     },
     "checkout": {
       "badge": "€1 आजीवन",
@@ -3002,7 +3068,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "血月介面 · 原生 AntiAddict 與 Unicore",
+      "badgeMid": "血月 UI · 原生支援 AntiAddict、Unicore、Slash 與 Shika",
       "badgeEnd": "支援至 v7.3",
       "titleStart": "告別雜亂的 ",
       "titleAccent": "TP 資料夾。",
@@ -3134,7 +3200,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "完整桌面應用程式、全部內建路線、解謎中心與終身自動更新。",
       "lifetimeIncludes": [
         "705 條內建路線 · 156,101+ 傳送點",
-        "原生 AntiAddict 與 Unicore 匯出與 Slash (sgi-teleports)",
+        "原生 AntiAddict、Unicore、Slash 與 Shika 匯出",
         "41 篇維基驗證解謎攻略（Beta）與 80 個傳送連結",
         "17 種語言 — 包含全部 15 種原神官方語言",
         "43 隻單點世界王、一鍵標記完成與維基重生計時"
@@ -3179,7 +3245,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash：",
       "hintSlash2": "將 ",
       "hintSlash3": " 放入 <Genshin Impact game>\\S-GI-Next\\teleports。",
-      "toastSlash": "正在下載適用於 Slash 的 Flockingweed solstice.json…"
+      "toastSlash": "正在下載適用於 Slash 的 Flockingweed solstice.json…",
+      "dlShika": "下載 Shika 版",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika：",
+      "hintShika2": "將 ",
+      "hintShika3": " 直接解壓至 %USERPROFILE%\\.shikahub\\shika\\teleports（覆蓋舊 TP）。",
+      "toastShika": "正在下載適用於 Shika 的 Flockingweed TP_<n>.json 包…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -3202,8 +3274,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",
@@ -3265,7 +3337,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "블러드문 UI · AntiAddict, Unicore & Slash 네이티브",
+      "badgeMid": "Bloodmoon UI · AntiAddict, Unicore, Slash & Shika 기본 지원",
       "badgeEnd": "v7.3 지원",
       "titleStart": "지저분한 ",
       "titleAccent": "TP 폴더 정리는 끝.",
@@ -3397,7 +3469,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict TP_<n>.json + Unicore waypoints.json (sgi-teleports)",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -3411,7 +3483,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore and Slash ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -3442,7 +3514,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "",
       "hintSlash3": " 파일을 <Genshin Impact game>\\S-GI-Next\\teleports에 넣으세요.",
-      "toastSlash": "Slash용 Flockingweed solstice.json 다운로드 중…"
+      "toastSlash": "Slash용 Flockingweed solstice.json 다운로드 중…",
+      "dlShika": "Shika용 다운로드",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "",
+      "hintShika3": " 를 %USERPROFILE%\\.shikahub\\shika\\teleports에 바로 압축 해제하세요 (기존 TP 교체).",
+      "toastShika": "Shika용 Flockingweed TP_<n>.json 다운로드 중…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -3465,8 +3543,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",
@@ -3528,7 +3606,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Thème Bloodmoon · AntiAddict, Unicore & Slash natifs",
+      "badgeMid": "Interface Bloodmoon · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Jusqu'à la v7.3",
       "titleStart": "Fini les dossiers ",
       "titleAccent": "TP désordonnés.",
@@ -3660,7 +3738,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict TP_<n>.json + Unicore waypoints.json (sgi-teleports)",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -3674,7 +3752,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore and Slash ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -3705,7 +3783,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Télécharger pour Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika :",
+      "hintShika2": "Extrayez ",
+      "hintShika3": " directement dans %USERPROFILE%\\.shikahub\\shika\\teleports (remplace les anciens TP).",
+      "toastShika": "Téléchargement de Flockingweed TP_<n>.json pour Shika…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -3728,8 +3812,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",
@@ -3791,7 +3875,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Bloodmoon-UI · Nativ AntiAddict, Unicore & Slash",
+      "badgeMid": "Bloodmoon-UI · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Bis v7.3",
       "titleStart": "Schluss mit chaotischen ",
       "titleAccent": "TP-Ordnern.",
@@ -3923,7 +4007,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict TP_<n>.json + Unicore waypoints.json (sgi-teleports)",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -3937,7 +4021,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore and Slash ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -3968,7 +4052,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Für Shika herunterladen",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Entpacke ",
+      "hintShika3": " direkt nach %USERPROFILE%\\.shikahub\\shika\\teleports (ersetzt alte TPs).",
+      "toastShika": "Flockingweed TP_<n>.json für Shika wird heruntergeladen…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -3991,8 +4081,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",
@@ -4054,7 +4144,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Tema Bloodmoon · AntiAddict, Unicore & Slash nativi",
+      "badgeMid": "UI Bloodmoon · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "Fino alla v7.3",
       "titleStart": "Basta cercare tra ",
       "titleAccent": "cartelle TP caotiche.",
@@ -4186,7 +4276,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict TP_<n>.json + Unicore waypoints.json (sgi-teleports)",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -4200,7 +4290,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore and Slash ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -4231,7 +4321,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Scarica per Shika",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "Estrai ",
+      "hintShika3": " direttamente in %USERPROFILE%\\.shikahub\\shika\\teleports (sostituisce i vecchi TP).",
+      "toastShika": "Download di Flockingweed TP_<n>.json per Shika…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -4254,8 +4350,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",
@@ -4317,7 +4413,7 @@ export const TRANSLATIONS = {
       }
     },
     "hero": {
-      "badgeMid": "Bloodmoon Arayüz · Yerel AntiAddict, Unicore & Slash",
+      "badgeMid": "Bloodmoon Arayüzü · AntiAddict, Unicore, Slash & Shika",
       "badgeEnd": "v7.3'e kadar",
       "titleStart": "Karmaşık ",
       "titleAccent": "TP Klasörlerine Son.",
@@ -4449,7 +4545,7 @@ export const TRANSLATIONS = {
       "lifetimeDesc": "The full desktop app, every route pack, Puzzle Guides Hub, and lifetime auto-updates — the exact build running in paying players' folders.",
       "lifetimeIncludes": [
         "705 built-in routes · 156,101+ waypoints",
-        "Native AntiAddict TP_<n>.json + Unicore waypoints.json (sgi-teleports)",
+        "Native AntiAddict, Unicore, Slash & Shika export",
         "41 Wiki-verified Puzzle Guides (Beta) & 80 TP links",
         "17 languages — all 15 official Genshin text languages",
         "43 1-WP World Bosses, Mark All Done & Wiki respawn timers"
@@ -4463,7 +4559,7 @@ export const TRANSLATIONS = {
       "freeDesc": "Drop a sample pack into your folder, run it, and compare the pathing to whatever you use today. If it is not obviously better, keep your €1.",
       "freeIncludes": [
         "Ready-to-drop sample route packs",
-        "AntiAddict, Unicore and Slash ready",
+        "AntiAddict, Unicore, Slash & Shika ready",
         "No signup, no card, no limits on trying"
       ],
       "thaiLabel": "Thai\nbuyers",
@@ -4494,7 +4590,13 @@ export const TRANSLATIONS = {
       "hintSlash1": "Slash:",
       "hintSlash2": "Drop ",
       "hintSlash3": " into <Genshin Impact game>\\S-GI-Next\\teleports.",
-      "toastSlash": "Downloading Flockingweed solstice.json for Slash…"
+      "toastSlash": "Downloading Flockingweed solstice.json for Slash…",
+      "dlShika": "Shika için İndir",
+      "dlShikaSub": "TP_<n>.json · .shikahub",
+      "hintShika1": "Shika:",
+      "hintShika2": "",
+      "hintShika3": " dosyalarını doğrudan %USERPROFILE%\\.shikahub\\shika\\teleports içine çıkarın (eskileri değiştirir).",
+      "toastShika": "Shika için Flockingweed TP_<n>.json indiriliyor…"
     },
     "checkout": {
       "badge": "€1 Lifetime",
@@ -4517,8 +4619,8 @@ export const TRANSLATIONS = {
       "moreEnd": " — build notes and support are public.",
       "items": [
         {
-          "q": "Does it support both AntiAddict, Unicore and Slash?",
-          "a": "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both side by side. Slash (sgi-teleports) is supported natively with 1-by-1 solstice.json swap, .solstice.bak undo, and Genshin + S-GI-Next\\teleports auto-detection (API integration coming later)."
+          "q": "Does it support AntiAddict, Unicore, Slash, and Shika?",
+          "a": "Yes — all four are native. AntiAddict outputs TP_<n>.json with per-map sceneId stamping, Unicore swaps waypoints.json in 1 click with Undo, Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo, and Shika automatically wipes old TPs and pastes flat TP_<n>.json directly into %USERPROFILE%\\.shikahub\\shika\\teleports (with .solstice-shika.bak Undo)."
         },
         {
           "q": "Do I need to pay again for future updates?",

@@ -17,6 +17,8 @@ export const SAMPLE_PACK = {
   unicoreDownload: "waypoints.json",
   slashUrl: `${BASE}samples/slash/solstice.json`,
   slashDownload: "solstice.json",
+  shikaUrl: `${BASE}samples/shika/Flockingweed.zip`,
+  shikaDownload: "Flockingweed-Shika.zip",
 };
 
 export function SampleToast({ message }) {
@@ -96,6 +98,19 @@ export function SamplePackControls({ onNotify }) {
           <span className="min-w-0 flex-1 text-[12px] font-semibold text-sol-ink">{t.sample.dlSlash}</span>
           <span className="shrink-0 font-mono text-[9px] text-sol-mist">{t.sample.dlSlashSub}</span>
         </a>
+
+        <a
+          href={SAMPLE_PACK.shikaUrl}
+          download={SAMPLE_PACK.shikaDownload}
+          onClick={() => onNotify?.(t.sample.toastShika)}
+          className="group flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/[0.10] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-amber-400/75 hover:bg-amber-500/[0.18] hover:shadow-[0_10px_28px_-14px_rgba(245,158,11,0.7)]"
+        >
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-amber-400/45 bg-amber-500/20 text-amber-300 transition-colors group-hover:bg-amber-500/35 group-hover:text-white">
+            <Download className="h-3.5 w-3.5" />
+          </span>
+          <span className="min-w-0 flex-1 text-[12px] font-semibold text-sol-ink">{t.sample.dlShika}</span>
+          <span className="shrink-0 font-mono text-[9px] text-sol-mist">{t.sample.dlShikaSub}</span>
+        </a>
       </div>
 
       <div className="mt-3 space-y-1 rounded-xl border border-white/[0.06] bg-black/25 px-3 py-2 text-[11px] leading-snug text-sol-mist">
@@ -116,6 +131,12 @@ export function SamplePackControls({ onNotify }) {
           {t.sample.hintSlash2}
           <code className="font-mono text-[10px] text-sol-rose/95">solstice.json</code>
           {t.sample.hintSlash3}
+        </p>
+        <p>
+          <span className="font-semibold text-sol-ink/85">{t.sample.hintShika1}</span>{" "}
+          {t.sample.hintShika2}
+          <code className="font-mono text-[10px] text-amber-300/95">TP_*.json</code>
+          {t.sample.hintShika3}
         </p>
       </div>
     </div>
