@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ChevronRight, Layers } from "lucide-react";
+import { BookOpen, ChevronRight, Layers } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import { APP_CATEGORIES, APP_REGION_TREE } from "@/lib/solstice-route-data";
+import { APP_CATEGORIES, APP_REGION_TREE, PUZZLE_CATEGORY } from "@/lib/solstice-route-data";
 
 export function SidebarContent({ category, onCategory, region, onRegion, expanded, onToggleExpand, queueCount = 0 }) {
   return (
@@ -101,6 +101,52 @@ export function SidebarContent({ category, onCategory, region, onRegion, expande
               }`}
             >
               {queueCount}
+            </span>
+          </button>
+        );
+      })()}
+
+      {/* Puzzle Guides Hub (Beta) directly below Farming Queue */}
+      {(() => {
+        const active = category === "puzzles" && !region;
+        return (
+          <button
+            type="button"
+            aria-current={active ? "page" : undefined}
+            onClick={() => onCategory("puzzles")}
+            className={`group relative flex w-full items-center justify-between gap-2 rounded-[11px] border px-2.5 py-[7px] text-left text-[13px] font-medium transition-all duration-150 ${
+              active
+                ? "border-white/[0.13] bg-white/[0.08] font-semibold text-sol-ink"
+                : "border-transparent bg-transparent text-sol-mist hover:translate-x-[2px] hover:bg-white/[0.05] hover:text-sol-ink"
+            }`}
+          >
+            {active && (
+              <span
+                aria-hidden="true"
+                className="cta-grad absolute bottom-2 left-[3px] top-2 w-[3px] rounded-full"
+              />
+            )}
+            <span className="flex min-w-0 items-center gap-2.5">
+              <span
+                className={`grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-[8px] border p-[2px] transition-colors ${
+                  active
+                    ? "border-sol-gold bg-sol-crimson/20 text-sol-gold"
+                    : "border-[rgba(225,29,72,0.28)] bg-[rgba(225,29,72,0.1)] text-sol-rose group-hover:border-[rgba(251,113,133,0.5)]"
+                }`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">Puzzles</span>
+              <span className="shrink-0 rounded bg-sol-crimson/20 px-1 py-[1px] font-mono text-[7.5px] font-bold uppercase tracking-[0.06em] text-sol-rose">
+                Beta
+              </span>
+            </span>
+            <span
+              className={`shrink-0 rounded-full px-2 py-[1px] text-[11px] font-semibold tabular-nums ${
+                active ? "cta-grad text-white" : "text-sol-mist/85"
+              }`}
+            >
+              {PUZZLE_CATEGORY.count}
             </span>
           </button>
         );
@@ -228,7 +274,7 @@ export function SidebarContent({ category, onCategory, region, onRegion, expande
 }
 
 export default function AppSidebar({ category, onCategory, region, onRegion, queueCount = 0, mobileOpen = false, onCloseMobile }) {
-  const [expanded, setExpanded] = useState(() => new Set(["region-8-snezhnaya"]));
+  const [expanded, setExpanded] = useState(() => new Set(["region-4-sumeru", "region-8-snezhnaya"]));
 
   const toggleExpand = (id) => {
     setExpanded((prev) => {

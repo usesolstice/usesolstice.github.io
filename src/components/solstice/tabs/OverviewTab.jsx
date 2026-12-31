@@ -5,7 +5,7 @@ import GlassCard from "../GlassCard";
 import Reveal from "../Reveal";
 import StatsStrip from "../StatsStrip";
 import { SampleDownloadModal } from "../SamplePackControls";
-import { LINKS } from "@/lib/solstice-data";
+import { CHANGELOG_RELEASES, LINKS } from "@/lib/solstice-data";
 
 const GATEWAY_META = [
   { id: "live-app", icon: MonitorPlay },
@@ -16,15 +16,18 @@ const GATEWAY_META = [
 export default function OverviewTab({ onSelect, onOpenCheckout }) {
   const { t } = useI18n();
   const [sampleModalOpen, setSampleModalOpen] = useState(false);
+  const [releaseVer, setReleaseVer] = useState("v5.9.0");
+  const activeRelease =
+    CHANGELOG_RELEASES.find((r) => r.version === releaseVer) || CHANGELOG_RELEASES[0];
 
   return (
     <>
       <section className="relative px-4 pb-2 pt-6 sm:px-6 sm:pt-8">
         <div className="mx-auto max-w-5xl text-center">
           <Reveal>
-            <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-sol-gold/25 bg-white/[0.03] px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-sol-gold/90 backdrop-blur">
+            <span className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full border border-sol-gold/25 bg-white/[0.03] px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-sol-gold/90 backdrop-blur sm:px-3.5 sm:text-[10px] sm:tracking-[0.16em]">
               <span className="text-sol-crimson">✦</span>
-              <span className="text-sol-ink/85">v5.8.8</span>
+              <span className="text-sol-ink/85">v5.9.0</span>
               <span className="text-white/20">·</span>
               <span>{t.hero.badgeMid}</span>
               <span className="text-white/20">·</span>
@@ -129,21 +132,66 @@ export default function OverviewTab({ onSelect, onOpenCheckout }) {
       <section className="px-4 pb-2 pt-5 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <div className="rounded-2xl border border-sol-gold/20 bg-[linear-gradient(120deg,rgba(228,190,120,0.08),rgba(239,68,84,0.05))] p-4 sm:p-5">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5 text-sol-gold" />
-                <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-sol-gold/85">
-                  {t.whatsNew.eyebrow}
-                </p>
+            <div className="rounded-2xl border border-sol-gold/20 bg-[linear-gradient(120deg,rgba(225,29,72,0.09),rgba(228,190,120,0.07))] p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-3.5 w-3.5 text-sol-gold" />
+                  <p className="font-mono text-[9px] uppercase tracking-[0.22em] text-sol-gold/90">
+                    {releaseVer === "v5.9.0" ? t.whatsNew.eyebrow : `Release Notes · ${activeRelease.version}`}
+                  </p>
+                  <span className="rounded-full border border-sol-crimson/35 bg-sol-crimson/15 px-2 py-0.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-sol-rose">
+                    {activeRelease.badge}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1 rounded-full border border-white/10 bg-black/35 p-0.5">
+                  {CHANGELOG_RELEASES.map((rel) => (
+                    <button
+                      key={rel.version}
+                      type="button"
+                      onClick={() => setReleaseVer(rel.version)}
+                      aria-pressed={releaseVer === rel.version}
+                      className={`rounded-full px-2.5 py-1 font-mono text-[9px] font-semibold transition-all ${
+                        releaseVer === rel.version
+                          ? "cta-grad text-white shadow-[0_2px_10px_rgba(225,29,72,0.45)]"
+                          : "text-sol-mist hover:text-sol-ink"
+                      }`}
+                    >
+                      {rel.version}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                {t.whatsNew.items.map((entry) => (
-                  <div key={entry.title}>
-                    <p className="text-[12.5px] font-medium text-sol-ink">{entry.title}</p>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-sol-mist">{entry.copy}</p>
-                  </div>
-                ))}
-              </div>
+
+              {releaseVer === "v5.9.0" ? (
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-3">
+                  {t.whatsNew.items.map((entry) => (
+                    <div
+                      key={entry.title}
+                      className="rounded-xl border border-white/[0.06] bg-black/20 p-3"
+                    >
+                      <p className="text-[12.5px] font-semibold text-sol-ink">{entry.title}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-sol-mist">{entry.copy}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {activeRelease.items.map((entry) => (
+                    <div
+                      key={entry.title}
+                      className="rounded-xl border border-white/[0.06] bg-black/20 p-3"
+                    >
+                      <p className="text-[12.5px] font-semibold text-sol-ink">{entry.title}</p>
+                      <p className="mt-1 text-[11.5px] leading-relaxed text-sol-mist">{entry.copy}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <p className="mt-3 font-mono text-[9px] tracking-[0.08em] text-sol-mist/75">
+                {activeRelease.summary}
+              </p>
             </div>
           </Reveal>
         </div>

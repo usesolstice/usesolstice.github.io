@@ -1,4 +1,6 @@
 import { FileJson2, FolderOpen, Undo2 } from "lucide-react";
+import { Image } from "@/components/ui/image";
+import { BRAND } from "@/lib/solstice-assets";
 import FeatureCard from "../FeatureCard";
 
 const FILES = [
@@ -11,13 +13,14 @@ const FILES = [
 export default function DualExportCard() {
   return (
     <FeatureCard
-      eyebrow="Native dual export"
-      title="AntiAddict and Unicore, without a second tool"
-      copy="Write a full TP_<n>.json set with sceneIds already stamped, or swap to a single Unicore waypoints.json — both native, both reversible."
-      badge="v5.8.8"
+      eyebrow="Native triple export"
+      title="AntiAddict, Unicore and Slash, all native"
+      copy="Output TP_<n>.json folders with stamped sceneIds, swap a single Unicore waypoints.json, or auto-scan <Genshin>\\S-GI-Next\\teleports for 1-by-1 Slash solstice.json — all reversible."
+      badge="v5.9.0"
     >
       <div className="rounded-xl border border-white/[0.07] bg-black/35 p-3">
         <div className="flex items-center gap-1.5 font-mono text-[10px] text-sol-mist">
+          <Image src={BRAND.providers.antiaddict} alt="AntiAddict" className="h-4 w-4 rounded-sm" fittingType="fit" />
           <FolderOpen className="h-3.5 w-3.5 text-sol-gold/70" />
           <span>AntiAddict / SmartStack</span>
           <span className="ml-auto text-[9px] text-sol-mist/60">4 files</span>
@@ -39,10 +42,21 @@ export default function DualExportCard() {
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-2 font-mono text-[10px] text-sol-ink/85">
-        <FileJson2 className="h-3.5 w-3.5 text-sol-gold/70" />
+        <Image src={BRAND.providers.unicore} alt="Unicore" className="h-4 w-4 rounded-sm" fittingType="fit" />
         <span>waypoints.json</span>
         <span className="ml-auto flex items-center gap-1 text-sol-mist">
           <Undo2 className="h-3 w-3" /> 1-click swap · undo
+        </span>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-sol-crimson/35 bg-sol-crimson/[0.09] px-2.5 py-2 font-mono text-[10px] text-sol-ink/90">
+        <Image src={BRAND.providers.slash} alt="Slash" className="h-4 w-4 rounded-sm" fittingType="fit" />
+        <span>solstice.json</span>
+        <span className="rounded border border-sol-crimson/35 bg-black/35 px-1.5 py-0.5 text-[8px] text-sol-rose">
+          sgi-teleports
+        </span>
+        <span className="ml-auto flex items-center gap-1 text-[9.5px] text-sol-mist">
+          <Undo2 className="h-3 w-3 text-sol-rose" /> auto-scan · 1-by-1
         </span>
       </div>
     </FeatureCard>

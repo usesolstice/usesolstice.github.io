@@ -1,5 +1,7 @@
-import { ArrowLeft, BookOpen, Check, Crosshair, LayoutGrid, Search, Star } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, BookOpen, Check, Compass, Crosshair, ExternalLink, Info, LayoutGrid, PlayCircle, Search, Star, X } from "lucide-react";
 import { Image } from "@/components/ui/image";
+import { PUZZLE_GUIDES, PUZZLE_REGIONS } from "@/lib/solstice-puzzles-data";
 
 const FILTER_MAP = {
   characters: [
@@ -30,6 +32,7 @@ const FILTER_MAP = {
   ],
   enemies: [
     { id: "all", label: "All" },
+    { id: "boss", label: "Bosses (43)" },
     { id: "favorites", label: "Favorites" },
     { id: "elite", label: "Elite" },
     { id: "common", label: "Common" },
@@ -72,7 +75,7 @@ function isDomainOpen(domainDay, serverDay) {
   return domainDay === 3;
 }
 
-function ArsenalCard({ entry, mode, compact, selected, queued, favorited, openToday, onSelect, onToggleQueue, onToggleFavorite }) {
+function ArsenalCard({ entry, mode, compact, selected, queued, favorited, onCooldown, openToday, onSelect, onToggleQueue, onToggleFavorite }) {
   const rarityCls =
     entry.rarity === 5
       ? "border-[rgba(228,190,120,0.34)]"
@@ -152,7 +155,27 @@ function ArsenalCard({ entry, mode, compact, selected, queued, favorited, openTo
           </div>
         )}
 
-        {openToday && (
+        {entry.group === "Boss" && (
+          <span
+            className={`absolute bottom-2 right-2 z-10 rounded-full border border-sol-crimson/55 bg-[rgba(28,8,14,0.9)] font-mono font-bold text-sol-rose ${
+              compact ? "bottom-1 right-1 px-1 py-[1px] text-[8px]" : "px-2 py-[2px] text-[9px]"
+            }`}
+          >
+            1-WP Boss
+          </span>
+        )}
+
+        {onCooldown && (
+          <span
+            className={`absolute bottom-2 left-2 z-10 rounded-full border border-[rgba(251,191,36,0.5)] bg-[rgba(36,24,6,0.9)] font-bold text-amber-300 ${
+              compact ? "bottom-1 left-1 px-1 py-[1px] text-[8px]" : "px-2 py-[2px] text-[9.5px]"
+            }`}
+          >
+            Done ✓
+          </span>
+        )}
+
+        {openToday && !onCooldown && (
           <span
             className={`absolute bottom-2 left-2 z-10 rounded-full border border-[rgba(52,211,153,0.55)] bg-[rgba(6,32,24,0.88)] font-bold text-[#6ee7b7] ${
               compact ? "bottom-1.5 left-1.5 px-1.5 py-[1px] text-[8.5px]" : "px-2 py-[2px] text-[10px]"
@@ -308,6 +331,191 @@ function GuideView({ guide }) {
   );
 }
 
+const NATION_ACCENT = {
+  "region-1-mondstadt": "from-[#2dd4bf]/15 border-[#2dd4bf]/25",
+  "region-2-liyue": "from-[#f59e0b]/15 border-[#f59e0b]/25",
+  "region-3-inazuma": "from-[#a855f7]/15 border-[#a855f7]/25",
+  "region-4-sumeru": "from-[#4ade80]/15 border-[#4ade80]/25",
+  "region-4a-great-red-sand": "from-[#d97706]/20 border-[#f59e0b]/35",
+  "region-4b-girdle-of-the-sands": "from-[#14b8a6]/20 border-[#2dd4bf]/35",
+  "region-5-fontaine": "from-[#3b82f6]/15 border-[#3b82f6]/25",
+  "region-6-natlan": "from-[#ef4444]/15 border-[#ef4444]/25",
+  "region-7-nod-krai": "from-[#67e8f9]/15 border-[#67e8f9]/25",
+  "region-8-snezhnaya": "from-[#93c5fd]/15 border-[#93c5fd]/25",
+};
+
+const DIFFICULTY_STYLE = {
+  easy: "border-sol-live/40 bg-sol-live/15 text-[#6ee7b7]",
+  medium: "border-sol-gold/40 bg-sol-gold/15 text-sol-gold",
+  hard: "border-sol-crimson/45 bg-sol-crimson/20 text-sol-rose",
+};
+
+function PuzzleHubView() {
+  const [pRegion, setPRegion] = useState("All");
+  const [pDiff, setPDiff] = useState("all");
+  const [pQuery, setPQuery] = useState("");
+  const [lightbox, setLightbox] = useState(null);
+
+  const filtered = PUZZLE_GUIDES.filter((g) => {
+    if (pRegion !== "All" && g.region !== pRegion) return false;
+    if (pDiff !== "all" && g.difficulty !== pDiff) return false;
+    const q = pQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      g.title.toLowerCase().includes(q) ||
+      g.region.toLowerCase().includes(q) ||
+      (g.summary || "").toLowerCase().includes(q) ||
+      (g.tags || []).some((tag) => tag.toLowerCase().includes(q))
+    );
+  });
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-white/[0.08] bg-[rgba(14,11,20,0.72)] p-1.5">
+        {PUZZLE_REGIONS.map((reg) => {
+          const active = pRegion === reg;
+          return (
+            <button
+              key={reg}
+              type="button"
+              onClick={() => setPRegion(reg)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                active ? "cta-grad text-white shadow-[0_2px_10px_rgba(225,29,72,0.4)]" : "text-sol-mist hover:text-sol-ink"
+              }`}
+            >
+              {reg}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="relative min-w-[180px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sol-mist" />
+          <input
+            value={pQuery}
+            onChange={(e) => setPQuery(e.target.value)}
+            placeholder="Search 41 Wiki-verified puzzles..."
+            aria-label="Search puzzle guides"
+            className="w-full rounded-[10px] border border-white/[0.09] bg-[rgba(17,13,24,0.76)] py-1.5 pl-8 pr-3 text-[12.5px] text-sol-ink placeholder:text-sol-mist/70 focus:border-sol-crimson focus:outline-none"
+          />
+        </label>
+        <div className="flex items-center gap-1 rounded-[10px] border border-white/[0.08] bg-black/30 p-0.5">
+          {["all", "easy", "medium", "hard"].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => setPDiff(d)}
+              className={`rounded-[8px] px-2.5 py-1 text-[10.5px] font-semibold capitalize transition-colors ${
+                pDiff === d ? "bg-sol-crimson/25 text-sol-rose" : "text-sol-mist hover:text-sol-ink"
+              }`}
+            >
+              {d}
+            </button>
+          ))}
+        </div>
+        <span className="font-mono text-[10px] text-sol-mist">{filtered.length} guides</span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {filtered.map((guide) => (
+          <div
+            key={guide.id}
+            className="flex flex-col overflow-hidden rounded-[14px] border border-white/[0.09] bg-[rgba(22,15,25,0.82)] transition-colors hover:border-sol-gold/35"
+          >
+            <button
+              type="button"
+              onClick={() => setLightbox(guide)}
+              className="group relative aspect-[16/9] w-full overflow-hidden bg-black/50 text-left"
+              aria-label={`Zoom preview for ${guide.title}`}
+            >
+              {guide.image ? (
+                <Image
+                  src={guide.image}
+                  alt={guide.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  fittingType="fill"
+                />
+              ) : null}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 to-transparent" />
+              <div className="absolute left-2 top-2 flex items-center gap-1.5">
+                <span className="rounded bg-black/75 px-2 py-0.5 font-mono text-[9px] font-semibold text-sol-gold">
+                  {guide.region}
+                </span>
+                <span className={`rounded border px-2 py-0.5 font-mono text-[9px] font-bold capitalize ${DIFFICULTY_STYLE[guide.difficulty] || DIFFICULTY_STYLE.medium}`}>
+                  {guide.difficulty}
+                </span>
+              </div>
+              <span className="absolute bottom-2 right-2 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[8.5px] text-white/80">
+                Click to zoom
+              </span>
+            </button>
+
+            <div className="flex flex-1 flex-col p-3.5">
+              <h4 className="text-[14px] font-bold text-sol-ink">{guide.title}</h4>
+              <p className="mt-1 text-[11.5px] leading-relaxed text-sol-mist">{guide.summary}</p>
+
+              {guide.steps?.length > 0 && (
+                <ul className="mt-2.5 space-y-1 border-t border-white/[0.06] pt-2 text-[11px] text-sol-ink/85">
+                  {guide.steps.slice(0, 3).map((step, i) => (
+                    <li key={i} className="flex gap-1.5">
+                      <span className="shrink-0 font-mono text-[10px] font-bold text-sol-gold">{i + 1}.</span>
+                      <span className="leading-snug">{typeof step === "string" ? step : step.text || step.title || JSON.stringify(step)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
+                <span className="inline-flex items-center gap-1 rounded-full border border-sol-live/35 bg-sol-live/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-[#6ee7b7]">
+                  <Compass className="h-3 w-3" /> {guide.routeCount} TP link{guide.routeCount === 1 ? "" : "s"}
+                </span>
+                {guide.youtube && (
+                  <a
+                    href={guide.youtube}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-sol-crimson/35 bg-sol-crimson/12 px-2 py-0.5 font-mono text-[9.5px] font-semibold text-sol-rose transition-colors hover:border-sol-rose hover:bg-sol-crimson/25"
+                  >
+                    <PlayCircle className="h-3 w-3" /> YouTube (Beta)
+                    <ExternalLink className="h-2.5 w-2.5" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {lightbox && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-w-2xl overflow-hidden rounded-2xl border border-sol-gold/30 bg-[#130d15] p-3 shadow-2xl"
+          >
+            <button
+              type="button"
+              onClick={() => setLightbox(null)}
+              aria-label="Close zoom preview"
+              className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/15 bg-black/75 text-white hover:border-sol-rose"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <img src={lightbox.image} alt={lightbox.title} className="max-h-[70vh] w-full rounded-xl object-contain" />
+            <p className="mt-2.5 px-1 text-[13px] font-bold text-sol-ink">{lightbox.title}</p>
+            <p className="px-1 text-[11px] text-sol-mist">{lightbox.region} · {lightbox.difficulty}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AppStage({
   mode,
   title,
@@ -315,6 +523,7 @@ export default function AppStage({
   indexed,
   region,
   onSelectParent,
+  onSelectChild,
   items,
   filter,
   onFilter,
@@ -331,17 +540,24 @@ export default function AppStage({
   onToggleQueue,
   favorites,
   onToggleFavorite,
+  doneCooldowns = {},
   serverDay,
   guide,
 }) {
   const filters = FILTER_MAP[mode] || FILTER_MAP.characters;
   const isListMode = mode === "reroll" || mode === "region";
+  const isPuzzles = mode === "puzzles";
   const isGuide = filter === "guide";
+  const regionTone = region ? NATION_ACCENT[region.id] || "from-sol-crimson/10 border-white/[0.08]" : "";
 
   return (
     <div className="sol-scroll flex min-w-0 flex-1 flex-col overflow-y-auto px-4 pb-8 pt-5 sm:px-6">
-      {/* .stage-hero */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      {/* .stage-hero / Teyvat Expedition Atlas banner */}
+      <div
+        className={`mb-4 flex flex-wrap items-center justify-between gap-3 ${
+          region ? `rounded-2xl border bg-gradient-to-r to-transparent p-3.5 ${regionTone}` : ""
+        }`}
+      >
         <div className="flex min-w-0 items-center gap-3.5">
           <div className="grid h-[58px] w-[58px] shrink-0 place-items-center overflow-hidden rounded-[15px] border border-[rgba(245,158,11,0.34)] bg-[linear-gradient(135deg,rgba(239,68,84,0.18),rgba(245,158,11,0.16))] p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.32)]">
             {emblem ? (
@@ -372,38 +588,68 @@ export default function AppStage({
               </span>
             </div>
             <p className="mt-1 text-[12.5px] text-sol-mist">
-              {indexed} entries · Click + to add to Farming Queue
+              {isPuzzles
+                ? "41 Wiki-verified guides · 80 verified TP links · Click any preview image to zoom"
+                : `${indexed} entries · Click + to add to Farming Queue`}
             </p>
+            {region?.children?.length > 0 && (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {region.children.map((child) => (
+                  <button
+                    key={child.id}
+                    type="button"
+                    onClick={() => onSelectChild?.(child)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sol-gold/30 bg-black/35 px-2.5 py-1 font-mono text-[10px] font-semibold text-sol-gold transition-colors hover:border-sol-gold hover:bg-sol-gold/15"
+                  >
+                    <Compass className="h-3 w-3" />
+                    {child.name}
+                    <span className="rounded-full bg-white/10 px-1.5 text-[9px] text-sol-ink/85">{child.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Category-specific filter pill dock */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="inline-flex flex-wrap gap-1 rounded-[16px] border border-white/[0.08] bg-[rgba(14,11,20,0.72)] p-1">
-          {filters.map((entry) => {
-            const active = filter === entry.id;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => onFilter(entry.id)}
-                className={`rounded-full px-3 py-[5.5px] text-[11.5px] font-semibold transition-all duration-150 ${
-                  active
-                    ? "cta-grad text-white shadow-[0_3px_14px_rgba(239,68,84,0.38)]"
-                    : "text-sol-mist hover:text-sol-ink"
-                }`}
-              >
-                {entry.label}
-              </button>
-            );
-          })}
+      {/* Reroll Custom-Queue Disclaimer (v5.9.0) */}
+      {mode === "reroll" && (
+        <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-sol-gold/25 bg-sol-gold/[0.06] px-3.5 py-2.5 text-[11.5px] leading-relaxed text-sol-ink/85">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-sol-gold" />
+          <p>
+            <strong className="text-sol-gold">Pro tip:</strong> For full control over chests, oculi, and quests, build your own reroll run by queuing individual routes straight from the <strong className="text-sol-ink">Regions</strong> tab. Primogem estimates are in <span className="rounded bg-sol-crimson/20 px-1 py-0.5 font-mono text-[9px] font-bold uppercase text-sol-rose">Beta</span>.
+          </p>
         </div>
-      </div>
+      )}
+
+      {/* Category-specific filter pill dock */}
+      {!isPuzzles && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <div className="inline-flex flex-wrap gap-1 rounded-[16px] border border-white/[0.08] bg-[rgba(14,11,20,0.72)] p-1">
+            {filters.map((entry) => {
+              const active = filter === entry.id;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onFilter(entry.id)}
+                  className={`rounded-full px-3 py-[5.5px] text-[11.5px] font-semibold transition-all duration-150 ${
+                    active
+                      ? "cta-grad text-white shadow-[0_3px_14px_rgba(225,29,72,0.38)]"
+                      : "text-sol-mist hover:text-sol-ink"
+                  }`}
+                >
+                  {entry.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Full-width Search Bar + Compact Toggle + Sort Dropdown */}
-      {!isGuide && (
+      {!isGuide && !isPuzzles && (
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
           <label className="relative min-w-[180px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sol-mist" />
@@ -449,7 +695,9 @@ export default function AppStage({
       )}
 
       {/* Content body */}
-      {isGuide ? (
+      {isPuzzles ? (
+        <PuzzleHubView />
+      ) : isGuide ? (
         <GuideView guide={guide} />
       ) : items.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 py-16 text-center">
@@ -488,6 +736,7 @@ export default function AppStage({
               selected={selectedId === entry.id}
               queued={queue.includes(entry.id)}
               favorited={favorites.includes(entry.id)}
+              onCooldown={Boolean(doneCooldowns[`queue:${entry.id}`])}
               openToday={isDomainOpen(entry.domainDay, serverDay)}
               onSelect={() => onSelect(entry.id)}
               onToggleQueue={() => onToggleQueue(entry.id)}

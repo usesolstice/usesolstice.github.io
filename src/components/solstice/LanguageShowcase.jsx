@@ -9,9 +9,15 @@ import SectionHeading from "./SectionHeading";
 
 const PILL = {
   EN: "EN",
-  ZH: "中文",
+  ZH: "简体",
+  "ZH-TW": "繁體",
   JA: "日本語",
+  KO: "한국어",
   RU: "РУС",
+  FR: "FR",
+  DE: "DE",
+  IT: "IT",
+  TR: "TR",
   ID: "ID",
   PT: "PT-BR",
   ES: "ES",
@@ -65,7 +71,7 @@ export default function LanguageShowcase() {
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-4 gap-1.5 sm:grid-cols-6">
+              <div className="mt-5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                 {LANGUAGES.map((language) => (
                   <button
                     key={language.code}
@@ -85,8 +91,8 @@ export default function LanguageShowcase() {
               </div>
 
               <p className="mt-4 font-mono text-[9.5px] leading-relaxed text-sol-mist/70">
-                Language packs swap UI labels and in-game names together, so a route exported in ไทย still
-                reads correctly in the game client.
+                Includes all 15 official Genshin Impact text languages plus Filipino &amp; हिन्दी (17 total).
+                Language packs swap UI labels, Puzzle Guides, and in-game names together.
               </p>
             </GlassCard>
           </Reveal>

@@ -5,6 +5,7 @@ import {
   ALL_ITEMS,
   APP_CATEGORIES,
   APP_ITEMS,
+  PUZZLE_CATEGORY,
   REGION_GUIDES,
   REGION_MAP,
   REGION_ROUTES,
@@ -34,9 +35,9 @@ function isDomainOpenOnDay(domainDay, serverDay) {
 
 const SHELL_BG_STYLE = {
   background:
-    "radial-gradient(640px 420px at 8% 0%, rgba(168,28,58,0.20), transparent 65%), " +
+    "radial-gradient(640px 420px at 8% 0%, rgba(225,29,72,0.22), transparent 65%), " +
     "radial-gradient(580px 420px at 96% 4%, rgba(126,34,92,0.16), transparent 65%), " +
-    "radial-gradient(680px 380px at 50% 100%, rgba(217,119,6,0.08), transparent 70%), #0b0910",
+    "radial-gradient(680px 380px at 50% 100%, rgba(217,119,6,0.08), transparent 70%), #09060a",
 };
 
 const REGION_GROUP_MATCH = {
@@ -177,6 +178,7 @@ export default function SolsticeDesktop() {
           return (entry.type || "").toLowerCase() === filter;
         }
         if (activeMode === "enemies") {
+          if (filter === "boss") return entry.group === "Boss";
           if (filter === "elite") return entry.group === "Elite";
           if (filter === "common") return entry.group === "Common";
           if (filter === "snezhnaya") {
@@ -266,6 +268,19 @@ export default function SolsticeDesktop() {
     setQueueStartPoint(1);
     setQueueExcludedRegions([]);
     notify("Farming Queue cleared");
+  };
+
+  const markAllQueueDone = () => {
+    if (!queue.length) return;
+    const ts = Date.now();
+    setDoneCooldowns((prev) => {
+      const next = { ...prev };
+      for (const id of queue) {
+        next[`queue:${id}`] = ts;
+      }
+      return next;
+    });
+    notify(`Marked ${queue.length} queued target${queue.length === 1 ? "" : "s"} done · Wiki respawn timers synced`);
   };
 
   const savePreset = (name) => {
@@ -380,9 +395,26 @@ export default function SolsticeDesktop() {
     notify("Route reset · all regions included");
   };
 
-  const stageTitle = region ? region.name : isQueueView ? "Farming Queue" : categoryMeta?.label || "Characters";
-  const stageEmblem = region ? region.emblem : categoryMeta?.emblem;
-  const stageIndexed = region ? region.count : isQueueView ? queue.length : categoryMeta?.count ?? 0;
+  const isPuzzleView = category === "puzzles" && !region;
+  const stageTitle = region
+    ? region.name
+    : isQueueView
+      ? "Farming Queue"
+      : isPuzzleView
+        ? PUZZLE_CATEGORY.label
+        : categoryMeta?.label || "Characters";
+  const stageEmblem = region
+    ? region.emblem
+    : isPuzzleView
+      ? PUZZLE_CATEGORY.emblem
+      : categoryMeta?.emblem;
+  const stageIndexed = region
+    ? region.count
+    : isQueueView
+      ? queue.length
+      : isPuzzleView
+        ? PUZZLE_CATEGORY.count
+        : categoryMeta?.count ?? 0;
 
   return (
     <div
@@ -448,6 +480,8 @@ export default function SolsticeDesktop() {
             onRemoveItem={removeQueueItem}
             onAddItem={addQueueItem}
             onClearQueue={clearQueue}
+            onMarkAllDone={markAllQueueDone}
+            doneCooldowns={doneCooldowns}
             presets={presets}
             onSavePreset={savePreset}
             onLoadPreset={loadPreset}
@@ -478,6 +512,7 @@ export default function SolsticeDesktop() {
               const p = REGION_MAP[parentId];
               if (p) pickRegion(p);
             }}
+            onSelectChild={(child) => pickRegion(child)}
             items={items}
             filter={filter}
             onFilter={setFilter}
@@ -494,6 +529,7 @@ export default function SolsticeDesktop() {
             onToggleQueue={toggleQueue}
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
+            doneCooldowns={doneCooldowns}
             serverDay={serverDay}
             guide={activeGuide}
           />
@@ -560,7 +596,9 @@ export default function SolsticeDesktop() {
           notify(
             exporter === "antiaddict"
               ? `Exported TP_1.json · sceneId 103 stamped · ${queue.length} route${queue.length === 1 ? "" : "s"}`
-              : `Exported waypoints.json · Undo backup saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`,
+              : exporter === "slash"
+                ? `Swapped Slash solstice.json (sgi-teleports) · .solstice.bak saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`
+                : `Exported waypoints.json · Undo backup saved · ${queue.length} route${queue.length === 1 ? "" : "s"}`,
           )
         }
       />

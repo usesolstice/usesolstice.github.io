@@ -4,17 +4,20 @@ import FeatureCard from "../FeatureCard";
 import ResetClocks from "../ResetClocks";
 
 const TIMERS = [
-  { label: "Local specialties", value: "48h" },
-  { label: "Common enemies", value: "12h" },
-  { label: "Elite enemies", value: "4:00 AM" },
+  { label: "Specialties", value: "48h" },
+  { label: "Common", value: "12h" },
+  { label: "Elites / Ore", value: "4:00 AM" },
+  { label: "Iron / Artif.", value: "24h" },
+  { label: "Crystal / Fish", value: "72h" },
+  { label: "World Bosses", value: "Excluded" },
 ];
 
 export default function TimersCard() {
   return (
     <FeatureCard
-      eyebrow="Calculator · live timers"
-      title="Lv.40–90 in one screen"
-      copy="Live owned counts, deficits and per-material checkboxes for every ascension step — beside the reset clock that actually matters."
+      eyebrow="Wiki-accurate respawn timers"
+      title="100% synced cooldowns across every tab"
+      copy="Bidirectional cooldown sync between Enemies, Bosses, Regions, Queue, and the Inspector drawer — following exact Genshin Wiki reset rules."
       badge="wiki-accurate"
     >
       <div className="flex items-center gap-3">
@@ -35,13 +38,13 @@ export default function TimersCard() {
         {TIMERS.map((timer) => (
           <div key={timer.label} className="rounded-lg border border-white/[0.07] bg-white/[0.02] px-2 py-1.5">
             <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-sol-mist">{timer.label}</p>
-            <p className="mt-0.5 font-mono text-[11px] text-sol-gold">{timer.value}</p>
+            <p className="mt-0.5 font-mono text-[10.5px] text-sol-gold">{timer.value}</p>
           </div>
         ))}
       </div>
 
       <p className="mt-3 font-mono text-[9.5px] leading-relaxed text-sol-mist">
-        Domain schedule · talent &amp; weapon days tracked automatically
+        Domain schedule · Skip On-Cooldown · 1-click Mark All Done
       </p>
     </FeatureCard>
   );

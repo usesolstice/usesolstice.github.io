@@ -20,10 +20,10 @@ export default function SmartStackCard() {
 
   return (
     <FeatureCard
-      eyebrow="Smart Stack · Daily presets"
-      title="Queue five targets, farm the shared mats once"
-      copy="Stack characters, weapons and region routes together. Solstice deduplicates every shared ascension material into a single pass."
-      badge="multi-target"
+      eyebrow="Smart Stack · Mark All Done"
+      title="Queue five targets, mark them done in one click"
+      copy="Stack characters, weapons, bosses and regions together. Shared mats deduplicate automatically, and 1-click Mark All Done applies Wiki-accurate cooldowns across your queue & loadouts."
+      badge="1-click done"
     >
       <div className="flex flex-wrap gap-1.5">
         {TARGETS.map((target) => (

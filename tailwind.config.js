@@ -14,13 +14,14 @@ export default {
   		},
   		colors: {
   			sol: {
-  				void: '#0b0910',
-  				obsidian: '#100c18',
-  				crimson: '#ef4454',
+  				void: '#09060a',
+  				obsidian: '#130d15',
+  				crimson: '#e11d48',
+  				rose: '#fb7185',
   				amber: '#f59e0b',
   				gold: '#e4be78',
-  				ink: '#f7f1ee',
-  				mist: '#a899a6',
+  				ink: '#f8f4f2',
+  				mist: '#a4949c',
   				live: '#34d399'
   			},
   			background: 'hsl(var(--background))',

@@ -74,12 +74,12 @@ export default function TabNav({ tab, onSelect, onOpenCheckout }) {
             <button
               type="button"
               onClick={() => onSelect("overview")}
-              title="Solstice v5.8.8"
+              title="Solstice v5.9.0"
               className="flex shrink-0 items-center gap-2 rounded-lg px-1 py-1 transition-opacity hover:opacity-85"
             >
               <Image src={BRAND.logo} alt="Solstice" className="h-5 w-[82px] sm:h-6 sm:w-[102px]" fittingType="fit" />
-              <span className="hidden rounded-full border border-white/10 bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] text-sol-mist sm:inline-block">
-                v5.8.8
+              <span className="hidden rounded-full border border-sol-crimson/35 bg-sol-crimson/10 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-sol-rose sm:inline-block">
+                v5.9.0
               </span>
             </button>
 
@@ -110,7 +110,7 @@ export default function TabNav({ tab, onSelect, onOpenCheckout }) {
                   <div
                     role="listbox"
                     aria-label={t.nav.changeLang}
-                    className="absolute right-0 top-full z-[60] mt-2 w-56 max-h-[70vh] overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#120d1c]/98 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+                    className="sol-scroll absolute right-0 top-full z-[60] mt-2 max-h-[70vh] w-56 overflow-y-auto rounded-2xl border border-white/[0.12] bg-[#120d1c]/98 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
                   >
                     {languages.map((entry) => {
                       const active = entry.code === lang;

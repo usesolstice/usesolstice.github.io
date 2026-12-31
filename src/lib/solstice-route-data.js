@@ -1,5 +1,6 @@
 import { BRAND } from "./solstice-assets";
 import { LIVE_CHARACTERS, LIVE_ENEMIES, LIVE_REROLL_ITEMS, LIVE_WEAPONS } from "./solstice-live-catalog";
+import { PUZZLE_GUIDES, PUZZLE_REGIONS } from "./solstice-puzzles-data";
 import { APP_REGION_TREE, REGION_GUIDES, REGION_MAP, REGION_ROUTES } from "./solstice-regions-data";
 
 export const CHARACTERS = LIVE_CHARACTERS.map((entry) => ({
@@ -20,8 +21,16 @@ export const APP_CATEGORIES = [
   { id: "characters", label: "Characters", count: 125, emblem: BRAND.categories.characters },
   { id: "weapons", label: "Weapons", count: 257, emblem: BRAND.categories.weapons },
   { id: "enemies", label: "Enemies", count: 332, emblem: BRAND.categories.enemies },
-  { id: "reroll", label: "Reroll", count: 22, emblem: BRAND.categories.reroll },
+  { id: "reroll", label: "Reroll", count: 35, emblem: BRAND.categories.reroll },
 ];
+
+export const PUZZLE_CATEGORY = {
+  id: "puzzles",
+  label: "Puzzle Guides",
+  count: PUZZLE_GUIDES.length,
+  emblem: BRAND.categories.puzzles,
+  beta: true,
+};
 
 export const APP_ITEMS = {
   characters: CHARACTERS,
@@ -46,7 +55,7 @@ export const APP_REGIONS = APP_REGION_TREE.flatMap((node) => [
   })),
 ]);
 
-export { APP_REGION_TREE, REGION_GUIDES, REGION_MAP, REGION_ROUTES };
+export { APP_REGION_TREE, PUZZLE_GUIDES, PUZZLE_REGIONS, REGION_GUIDES, REGION_MAP, REGION_ROUTES };
 
 export const EMBLEM_REGIONS = [
   { name: "Mondstadt", emblem: BRAND.regions.mondstadt, sub: false },

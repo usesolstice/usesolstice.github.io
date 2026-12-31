@@ -15,6 +15,8 @@ export const SAMPLE_PACK = {
   antiaddictDownload: "Flockingweed-AntiAddict.zip",
   unicoreUrl: `${BASE}samples/unicore/waypoints.json`,
   unicoreDownload: "waypoints.json",
+  slashUrl: `${BASE}samples/slash/solstice.json`,
+  slashDownload: "solstice.json",
 };
 
 export function SampleToast({ message }) {
@@ -55,20 +57,18 @@ export function SamplePackControls({ onNotify }) {
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2">
         <a
           href={SAMPLE_PACK.antiaddictUrl}
           download={SAMPLE_PACK.antiaddictDownload}
           onClick={() => onNotify?.(t.sample.toastAA)}
           className="group flex items-center gap-2.5 rounded-xl border border-sol-crimson/40 bg-[linear-gradient(135deg,rgba(239,68,84,0.16),rgba(245,158,11,0.10))] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-sol-gold/60 hover:bg-[linear-gradient(135deg,rgba(239,68,84,0.24),rgba(245,158,11,0.16))] hover:shadow-[0_10px_28px_-14px_rgba(239,68,84,0.9)]"
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sol-crimson/45 bg-sol-crimson/15 text-sol-gold transition-colors group-hover:bg-sol-crimson/25 group-hover:text-white">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-sol-crimson/45 bg-sol-crimson/15 text-sol-gold transition-colors group-hover:bg-sol-crimson/25 group-hover:text-white">
             <Download className="h-3.5 w-3.5" />
           </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[12px] font-semibold text-sol-ink">{t.sample.dlAA}</span>
-            <span className="block truncate font-mono text-[8.5px] text-sol-mist">{t.sample.dlAASub}</span>
-          </span>
+          <span className="min-w-0 flex-1 text-[12px] font-semibold text-sol-ink">{t.sample.dlAA}</span>
+          <span className="shrink-0 font-mono text-[9px] text-sol-mist">{t.sample.dlAASub}</span>
         </a>
 
         <a
@@ -77,13 +77,24 @@ export function SamplePackControls({ onNotify }) {
           onClick={() => onNotify?.(t.sample.toastUni)}
           className="group flex items-center gap-2.5 rounded-xl border border-sol-gold/30 bg-white/[0.04] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-sol-gold/60 hover:bg-sol-gold/[0.10] hover:shadow-[0_10px_28px_-14px_rgba(228,190,120,0.6)]"
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-sol-gold/35 bg-sol-gold/10 text-sol-gold transition-colors group-hover:bg-sol-gold/20 group-hover:text-sol-ink">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-sol-gold/35 bg-sol-gold/10 text-sol-gold transition-colors group-hover:bg-sol-gold/20 group-hover:text-sol-ink">
             <Download className="h-3.5 w-3.5" />
           </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[12px] font-semibold text-sol-ink">{t.sample.dlUni}</span>
-            <span className="block truncate font-mono text-[8.5px] text-sol-mist">{t.sample.dlUniSub}</span>
+          <span className="min-w-0 flex-1 text-[12px] font-semibold text-sol-ink">{t.sample.dlUni}</span>
+          <span className="shrink-0 font-mono text-[9px] text-sol-mist">{t.sample.dlUniSub}</span>
+        </a>
+
+        <a
+          href={SAMPLE_PACK.slashUrl}
+          download={SAMPLE_PACK.slashDownload}
+          onClick={() => onNotify?.(t.sample.toastSlash)}
+          className="group flex items-center gap-2.5 rounded-xl border border-[#dc2626]/45 bg-[#dc2626]/[0.12] px-3.5 py-2.5 text-left transition-all duration-200 hover:-translate-y-[1px] hover:border-[#f87171]/75 hover:bg-[#dc2626]/[0.20] hover:shadow-[0_10px_28px_-14px_rgba(220,38,38,0.85)]"
+        >
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[#f87171]/45 bg-[#dc2626]/20 text-sol-rose transition-colors group-hover:bg-[#dc2626]/35 group-hover:text-white">
+            <Download className="h-3.5 w-3.5" />
           </span>
+          <span className="min-w-0 flex-1 text-[12px] font-semibold text-sol-ink">{t.sample.dlSlash}</span>
+          <span className="shrink-0 font-mono text-[9px] text-sol-mist">{t.sample.dlSlashSub}</span>
         </a>
       </div>
 
@@ -99,6 +110,12 @@ export function SamplePackControls({ onNotify }) {
           {t.sample.hintUni2}
           <code className="font-mono text-[10px] text-sol-gold/90">waypoints.json</code>
           {t.sample.hintUni3}
+        </p>
+        <p>
+          <span className="font-semibold text-sol-ink/85">{t.sample.hintSlash1}</span>{" "}
+          {t.sample.hintSlash2}
+          <code className="font-mono text-[10px] text-sol-rose/95">solstice.json</code>
+          {t.sample.hintSlash3}
         </p>
       </div>
     </div>

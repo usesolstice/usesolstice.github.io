@@ -12,8 +12,11 @@ const TEXT_ONLY = [
   "The Upper Chasm",
   "The Chasm — Underground Mines",
   "Enkanomiya",
+  "Great Red Sand",
+  "Girdle of the Sands",
   "Sea of Bygone Eras",
   "Dunann Deep",
+  "Wingspan Peak",
 ];
 
 export default function RegionEmblems() {

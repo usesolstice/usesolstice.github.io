@@ -23,12 +23,12 @@ export const ASSETS = {
 };
 
 export const STATS = [
-  { value: 133179, suffix: "+", label: "Waypoints", note: "plotted & cleaned" },
-  { value: 611, suffix: "", label: "Built-in Routes", note: "ready to run" },
+  { value: 156101, suffix: "+", label: "Waypoints", note: "plotted & cleaned" },
+  { value: 705, suffix: "", label: "Built-in Routes", note: "ready to run" },
   { value: 125, suffix: "", label: "Characters", note: "incl. merged Traveler" },
   { value: 257, suffix: "", label: "Weapons", note: "ascension mapped" },
-  { value: 21, suffix: "", label: "Regions", note: "incl. sub-regions" },
-  { value: 11, suffix: "", label: "Languages", note: "official naming" },
+  { value: 24, suffix: "", label: "Regions", note: "incl. sub-regions" },
+  { value: 17, suffix: "", label: "Languages", note: "15 official Genshin" },
 ];
 
 export const REGION_CHIPS = [
@@ -43,6 +43,8 @@ export const REGION_CHIPS = [
   { name: "Inazuma", sub: false },
   { name: "Enkanomiya", sub: true },
   { name: "Sumeru", sub: false },
+  { name: "Great Red Sand", sub: true },
+  { name: "Girdle of the Sands", sub: true },
   { name: "Fontaine", sub: false },
   { name: "Sea of Bygone Eras", sub: true },
   { name: "Natlan", sub: false },
@@ -52,31 +54,109 @@ export const REGION_CHIPS = [
   { name: "Dunann Deep", sub: true },
   { name: "Snezhnaya", sub: false },
   { name: "Novokitezhgrad", sub: true },
+  { name: "Wingspan Peak", sub: true },
   { name: "World Farming", sub: false },
 ];
 
 export const LANGUAGES = [
   { code: "EN", native: "English", char: "Hu Tao", mat: "Silk Flower", region: "Liyue", ui: "Ascension Materials" },
   { code: "ZH", native: "简体中文", char: "胡桃", mat: "霓裳花", region: "璃月", ui: "突破材料" },
+  { code: "ZH-TW", native: "繁體中文", char: "胡桃", mat: "霓裳花", region: "璃月", ui: "突破素材" },
   { code: "JA", native: "日本語", char: "フータオ", mat: "霓裳花", region: "璃月", ui: "突破素材" },
-  { code: "RU", native: "Русский", char: "Ху Тао", mat: "Шелковый цветок", region: "Ли Юэ", ui: "Материалы возвышения" },
+  { code: "KO", native: "한국어", char: "호두", mat: "예상꽃", region: "리월", ui: "돌파 소재" },
+  { code: "RU", native: "Русский", char: "Ху Тао", mat: "Шелковица", region: "Ли Юэ", ui: "Материалы возвышения" },
+  { code: "FR", native: "Français", char: "Hu Tao", mat: "Fleur de soie", region: "Liyue", ui: "Matériaux d'élévation" },
+  { code: "DE", native: "Deutsch", char: "Hu Tao", mat: "Seidenblume", region: "Liyue", ui: "Aufstiegsmaterialien" },
+  { code: "IT", native: "Italiano", char: "Hu Tao", mat: "Fiordiseta", region: "Liyue", ui: "Materiali d'ascensione" },
+  { code: "TR", native: "Türkçe", char: "Hu Tao", mat: "İpek Çiçeği", region: "Liyue", ui: "Yükseltme Malzemeleri" },
   { code: "ID", native: "Indonesia", char: "Hu Tao", mat: "Bunga Sutra", region: "Liyue", ui: "Material Ascension" },
   { code: "PT", native: "Português", char: "Hu Tao", mat: "Flor de Seda", region: "Liyue", ui: "Materiais de Ascensão" },
-  { code: "ES", native: "Español", char: "Hu Tao", mat: "Flor de Seda", region: "Liyue", ui: "Materiales de Ascensión" },
+  { code: "ES", native: "Español", char: "Hu Tao", mat: "Flor de seda", region: "Liyue", ui: "Materiales de Ascensión" },
   { code: "TH", native: "ไทย", char: "หูเถา", mat: "ดอกผ้าไหม", region: "ลี่เยว่", ui: "วัสดุพัฒนาตัวละคร" },
-  { code: "VI", native: "Tiếng Việt", char: "Hồ Đào", mat: "Hoa Lụa", region: "Liyue", ui: "Nguyên liệu đột phá" },
+  { code: "VI", native: "Tiếng Việt", char: "Hồ Đào", mat: "Hoa Nghê Thường", region: "Liyue", ui: "Nguyên liệu đột phá" },
   { code: "FIL", native: "Filipino", char: "Hu Tao", mat: "Silk Flower", region: "Liyue", ui: "Ascension Materials", fallback: true },
   { code: "HI", native: "हिन्दी", char: "Hu Tao", mat: "Silk Flower", region: "Liyue", ui: "Ascension Materials", fallback: true },
 ];
 
+export const CHANGELOG_RELEASES = [
+  {
+    version: "v5.9.0",
+    badge: "Latest",
+    date: "Current Release",
+    summary: "Bloodmoon Obsidian default theme, Teyvat Expedition Atlas, split Sumeru sub-regions, added missing sub-regions (Wingspan Peak) & waypoints, 43 verified 1-WP World Bosses, and native Slash support.",
+    items: [
+      {
+        title: "Bloodmoon default + theme-reactive logo",
+        copy: "Bloodmoon Obsidian is now the default look, with logo flags dynamically recoloring to match any chosen theme primary.",
+      },
+      {
+        title: "Expedition Atlas, Sumeru & missing routes",
+        copy: "Nation-tinted banners, Great Red Sand & Girdle of the Sands sub-regions, plus added missing sub-regions (Wingspan Peak) & 2,000+ waypoints.",
+      },
+      {
+        title: "43 verified 1-WP World Bosses",
+        copy: "Dedicated Bosses subtab with 1-waypoint arenas, 16 Elite reclassifications, and full bidirectional cooldown sync.",
+      },
+      {
+        title: "Native Slash (sgi-teleports) provider",
+        copy: "Auto-scans your Genshin directory for S-GI-Next\\teleports, swaps solstice.json 1-by-1 with .solstice.bak undo, plus manual folder picker.",
+      },
+    ],
+  },
+  {
+    version: "v5.8.9",
+    badge: "Major",
+    date: "Puzzle Hub & 17 Languages",
+    summary: "Introduced the Puzzle Guides Hub (Beta), all 15 official Genshin languages (17 total), 1-click Mark All Done, Wiki-accurate respawn timers, and refreshed Oculi.",
+    items: [
+      {
+        title: "Puzzle Guides Hub (Beta)",
+        copy: "41 Wiki-verified guides across 8 nations, 41 bundled preview images, 80 verified TP route links, and Beta YouTube links.",
+      },
+      {
+        title: "All 15 official Genshin languages",
+        copy: "Added Traditional Chinese, Korean, French, German, Italian & Turkish — 17 UI languages total with authentic HoYoverse names.",
+      },
+      {
+        title: "Mark All Done & Wiki respawn timers",
+        copy: "1-click Mark All Done in Queue & Loadouts, per-item cooldowns, 48h specialties, 12h commons, 4:00 AM elites, 24h/72h mats.",
+      },
+      {
+        title: "Oculi refresh, ★ Favorites & 4K logo",
+        copy: "Expanded Natlan Pyroculus to 253 pts, added 1-click ★ Favorites on every card, 14px scrollbars, and a defringed 4K logo.",
+      },
+    ],
+  },
+  {
+    version: "v5.8.8",
+    badge: "Archive",
+    date: "Previous Release",
+    summary: "Delivered v7.3 Snezhnaya coverage, Primogem estimates (Beta), crash-safe session restore, customizable map dots, and Solstice tooltips.",
+    items: [
+      {
+        title: "Snezhnaya & v7.3 arsenal",
+        copy: "Anastasya, Danica, Silverdawn, Torrents of Spring, Frostfairy Flower, Flockingweed, and Novokitezhgrad loops.",
+      },
+      {
+        title: "Beta Primogem & runtime estimates",
+        copy: "Estimated Primogems on Reroll queues & live map updates when excluding regions, plus configurable per-waypoint delay.",
+      },
+      {
+        title: "Session restore & polished UI",
+        copy: "Automatic crash recovery, resizable/customizable waypoint dots, gliding pill animations, and Solstice-themed tooltips.",
+      },
+    ],
+  },
+];
+
 export const FAQ = [
   {
-    q: "Does it support both AntiAddict and Unicore?",
-    a: "Yes — both are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping; Unicore gets a 1-click waypoints.json swap with an instant Undo backup. Switch exporters per run, or keep both configured side by side.",
+    q: "Does it support AntiAddict, Unicore, and Slash?",
+    a: "Yes — all three are native, not bolted on. AntiAddict gets instant TP_<n>.json output with per-map sceneId stamping, Unicore gets a 1-click waypoints.json swap with Undo, and Slash writes 1-by-1 solstice.json (sgi-teleports v1) into <Genshin Impact game>\\S-GI-Next\\teleports with .solstice.bak undo and automatic game-directory scanning (Slash API coming later).",
   },
   {
     q: "Do I need to pay again for future updates?",
-    a: "No. €1 is a one-time payment that includes every future build — new regions, new characters, new weapon routes. The built-in auto-updater pulls new versions in place, so your presets and custom folders stay exactly where they are.",
+    a: "No. €1 is a one-time payment that includes every future build — new regions, new characters, new weapon routes, and features like the Puzzle Guides Hub and 43 verified 1-WP World Bosses. The built-in auto-updater pulls new versions in place while keeping your presets intact.",
   },
   {
     q: "Are my sceneIds handled automatically?",
@@ -88,10 +168,10 @@ export const FAQ = [
   },
   {
     q: "Which languages are included?",
-    a: "Eleven: English, 简体中文, 日本語, Русский, Indonesia, Português (BR), Español, ไทย, Tiếng Việt, Filipino and हिन्दी. Names mirror the official HoYoverse client — real in-game naming for characters, weapons, materials, specialties, enemies and regions, never machine phonetics.",
+    a: "Seventeen — all 15 official Genshin Impact languages (English, 简体中文, 繁體中文, 日本語, 한국어, Русский, Français, Deutsch, Italiano, Türkçe, Indonesia, Português (BR), Español, ไทย, Tiếng Việt) plus Filipino and हिन्दी. Names mirror the official HoYoverse client.",
   },
   {
-    q: "Can I test before buying?",
-    a: "Yes. Free sample packs are ready to drop straight into your AntiAddict or Unicore folder — run them first, compare the pathing to whatever you use today, and buy only if the difference is obvious. It usually is.",
+    q: "What is inside the Puzzle Guides Hub and Bosses tab?",
+    a: "The Puzzle Guides Hub (Beta) bundles 41 Wiki-verified guides across all 8 nations with preview images, step-by-step solve cards, 80 verified TP route links, and Beta YouTube links. The Enemies tab includes a dedicated Bosses subtab with 43 verified 1-waypoint arena routes and bidirectional respawn cooldown sync.",
   },
 ];

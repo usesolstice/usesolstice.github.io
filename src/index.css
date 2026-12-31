@@ -5,19 +5,19 @@
 
 @layer base {
   :root {
-    --background: 260 26% 5%;
+    --background: 285 25% 3.5%;
     --foreground: 20 27% 95%;
-    --card: 260 24% 7%;
+    --card: 285 24% 6.5%;
     --card-foreground: 20 27% 95%;
-    --popover: 260 24% 7%;
+    --popover: 285 24% 6.5%;
     --popover-foreground: 20 27% 95%;
-    --primary: 354 84% 60%;
+    --primary: 347 77% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 260 20% 12%;
+    --secondary: 285 20% 11%;
     --secondary-foreground: 20 27% 95%;
-    --muted: 260 20% 12%;
-    --muted-foreground: 300 6% 62%;
-    --accent: 260 20% 14%;
+    --muted: 285 20% 11%;
+    --muted-foreground: 325 8% 62%;
+    --accent: 285 20% 13%;
     --accent-foreground: 20 27% 95%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
@@ -53,12 +53,12 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
-    background-color: #0b0910;
+    background-color: #09060a;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background-color: #0b0910;
+    background-color: #09060a;
     color: #f7f1ee;
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -110,21 +110,21 @@
   }
 
   .ink-gold {
-    background-image: linear-gradient(100deg, #f7f1ee 0%, #e4be78 42%, #f59e0b 72%, #ef4454 100%);
+    background-image: linear-gradient(100deg, #f8f4f2 0%, #e4be78 40%, #fb7185 74%, #e11d48 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .ink-crimson {
-    background-image: linear-gradient(120deg, #ef4454 0%, #f59e0b 100%);
+    background-image: linear-gradient(120deg, #e11d48 0%, #fb7185 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
 
   .cta-grad {
-    background-image: linear-gradient(135deg, #ef4454 0%, #f59e0b 100%);
+    background-image: linear-gradient(135deg, #e11d48 0%, #fb7185 52%, #f59e0b 100%);
   }
 
   .hairline {

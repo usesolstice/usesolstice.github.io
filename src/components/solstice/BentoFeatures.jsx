@@ -7,6 +7,8 @@ import RerollCard from "./cards/RerollCard";
 import LatestRegionsCard from "./cards/LatestRegionsCard";
 import TimersCard from "./cards/TimersCard";
 import QuickSearchCard from "./cards/QuickSearchCard";
+import PuzzleGuidesCard from "./cards/PuzzleGuidesCard";
+import WorldBossesCard from "./cards/WorldBossesCard";
 
 export default function BentoFeatures() {
   const { t } = useI18n();
@@ -25,6 +27,12 @@ export default function BentoFeatures() {
           </Reveal>
           <Reveal delay={80} className="lg:col-span-3">
             <SmartStackCard />
+          </Reveal>
+          <Reveal delay={0} className="lg:col-span-4">
+            <PuzzleGuidesCard />
+          </Reveal>
+          <Reveal delay={80} className="lg:col-span-2">
+            <WorldBossesCard />
           </Reveal>
           <Reveal delay={0} className="lg:col-span-2">
             <RerollCard />

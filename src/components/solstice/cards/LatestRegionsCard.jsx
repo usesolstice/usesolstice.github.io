@@ -12,10 +12,10 @@ const EMBLEMS = [
 export default function LatestRegionsCard() {
   return (
     <FeatureCard
-      eyebrow="Hand-crafted latest regions"
-      title="Snezhnaya to Nod-Krai, plotted by hand"
-      copy="Frost Moon, Temple of Space, Ancient Sacred Mountain and Dunann Deep are hand-plotted with strict Local Specialty region locking — a route never crosses a border you cannot cross."
-      badge="v7.0 → v7.3"
+      eyebrow="Teyvat Expedition Atlas"
+      title="24 regions, split Sumeru & Wingspan Peak"
+      copy="Nation-tinted banners, clickable sub-region portals, Sumeru split into Great Red Sand & Girdle of the Sands, Wingspan Peak added, and hand-plotted v7.0–v7.3 maps."
+      badge="24 maps"
     >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {EMBLEMS.map((emblem) => (

@@ -32,15 +32,15 @@ function Marquee({ items, reverse, duration }) {
 }
 
 const COVERAGE_STATS = [
-  { value: "21", label: "Regions & sub-regions" },
+  { value: "24", label: "Regions & sub-regions" },
   { value: "73", label: "Local specialty mappings" },
   { value: "304", label: "World farming routes" },
-  { value: "22", label: "Reroll & clear routes" },
+  { value: "35", label: "Reroll & 37k routes" },
 ];
 
 export default function RegionCoverage() {
   const { t } = useI18n();
-  const rows = [REGION_CHIPS.slice(0, 7), REGION_CHIPS.slice(7, 14), REGION_CHIPS.slice(14)];
+  const rows = [REGION_CHIPS.slice(0, 8), REGION_CHIPS.slice(8, 16), REGION_CHIPS.slice(16)];
 
   return (
     <section id="coverage" className="relative overflow-hidden py-20 sm:py-24">

@@ -11,10 +11,10 @@ const RESULTS = [
 export default function QuickSearchCard() {
   return (
     <FeatureCard
-      eyebrow="Ctrl+K quick search"
-      title="Find it by icon, not by memory"
-      copy="Instant visual search across characters, weapons, specialties and enemies — then drag a .json straight in and it becomes a route."
-      badge="local override"
+      eyebrow="Ctrl+K · Bento Settings · Favorites"
+      title="Find anything instantly, style it Bloodmoon"
+      copy="Jump across characters, weapons, specialties, enemies and 41 Puzzle Guides. Pin 1-click ★ Favorites and customize your theme — logo flags recolor live."
+      badge="reactive logo"
     >
       <div className="rounded-xl border border-white/10 bg-black/35 p-2.5">
         <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1.5">
@@ -48,7 +48,7 @@ export default function QuickSearchCard() {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-1.5">
-        {["drag & drop .json", "local override folder", "auto-updater"].map((chip) => (
+        {["★ 1-click favorites", "bento settings", "theme-reactive logo"].map((chip) => (
           <span
             key={chip}
             className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-mono text-[9.5px] text-sol-mist"

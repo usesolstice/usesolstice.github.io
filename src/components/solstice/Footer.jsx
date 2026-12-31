@@ -42,7 +42,7 @@ export default function Footer({ onSelect }) {
             <button
               type="button"
               onClick={() => onSelect("overview")}
-              title="Solstice v5.8.8"
+              title="Solstice v5.9.0"
               className="inline-block"
             >
               <Image src={BRAND.logo} alt="Solstice" className="h-6 w-[108px]" fittingType="fit" />
@@ -153,7 +153,7 @@ export default function Footer({ onSelect }) {
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-[10px] text-sol-mist">
-            Solstice v5.8.8 · By Exodus ({LINKS.handle})
+            Solstice v5.9.0 · By Exodus ({LINKS.handle})
           </p>
 
           <div className="flex items-center gap-3">

@@ -7,25 +7,25 @@ const SCENE_IDS = ["3", "5", "6", "9", "101", "102", "103"];
 export default function RerollCard() {
   return (
     <FeatureCard
-      eyebrow="Reroll pack"
+      eyebrow="Reroll & 37k pack"
       title="Reroll and full-clear, already routed"
-      copy="22 dedicated reroll and all-in-one clear routes, each stamped with the exact per-map sceneId it belongs to."
-      badge="22 routes"
+      copy="35 dedicated reroll, all-in-one and 37k Primogem routes — with Beta Primogem estimates and a reminder that custom region queuing gives total control."
+      badge="35 routes"
     >
       <div className="flex items-center gap-3">
         <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03]">
           <Image src={ASSETS.primogem} alt="Primogem" className="h-12 w-12" fittingType="fit" />
         </div>
         <div>
-          <p className="font-display text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-sol-ink">22</p>
+          <p className="font-display text-[30px] font-bold leading-none tracking-[-0.03em] tabular-nums text-sol-ink">35</p>
           <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-sol-mist">routes included</p>
         </div>
       </div>
 
       <ul className="mt-4 space-y-1.5 font-mono text-[10.5px] text-sol-mist">
-        <li>Reroll Pack</li>
-        <li>All-in-One Maps</li>
-        <li>Guide subtabs</li>
+        <li>22 Reroll &amp; All-in-One Maps</li>
+        <li>13 Community 37k Primogems</li>
+        <li>Est. Primogems (Beta)</li>
       </ul>
 
       <div className="mt-3 flex flex-wrap gap-1">

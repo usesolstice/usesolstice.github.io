@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Check, Copy, Layers, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
+import { Check, Clock, Copy, Layers, Minus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { ITEM_ROUTE_GROUPS } from "@/lib/solstice-builtin-coords";
 import { ALL_ITEMS, REGION_MAP } from "@/lib/solstice-route-data";
@@ -39,6 +39,8 @@ export default function AppQueueView({
   onRemoveItem,
   onAddItem,
   onClearQueue,
+  onMarkAllDone,
+  doneCooldowns = {},
   presets,
   onSavePreset,
   onLoadPreset,
@@ -58,6 +60,7 @@ export default function AppQueueView({
   const [zoom, setZoom] = useState(10);
   const [presetName, setPresetName] = useState("");
   const [importCode, setImportCode] = useState("");
+  const [delaySec, setDelaySec] = useState(3);
 
   const queueEntries = useMemo(
     () =>
@@ -154,13 +157,19 @@ export default function AppQueueView({
   const fitKey = `${queue.join(",")}:${smartStack ? 1 : 0}:${excludedRegions.join(",")}`;
   const zoomMultiplier = leafletZoomToSolsticeMultiplier(zoom);
   const canBuild = queue.length > 0 && totalPoints > 0;
+  const rerollEntriesCount = queueEntries.filter(({ entry }) => entry?.kind === "reroll").length;
+  const estPrimogems = rerollEntriesCount > 0 ? rerollEntriesCount * 1650 : 0;
+  const safeDelay = Math.max(0.1, Math.min(20, Number(delaySec) || 3));
+  const estMinutes = Math.max(1, Math.round((visiblePoints.length * safeDelay) / 60));
 
   const exportPreviewText =
     exporter === "unicore"
       ? "1 merged waypoints.json · 1-click Undo backup"
-      : smartStack
-        ? "1 merged All-in-One folder · TP_<n>.json (sceneId auto-stamped)"
-        : `${queue.length} per-item subfolder${queue.length === 1 ? "" : "s"} · TP_<n>.json`;
+      : exporter === "slash"
+        ? "1 merged solstice.json (sgi-teleports v1) · .solstice.bak Undo"
+        : smartStack
+          ? "1 merged All-in-One folder · TP_<n>.json (sceneId auto-stamped)"
+          : `${queue.length} per-item subfolder${queue.length === 1 ? "" : "s"} · TP_<n>.json`;
 
   const handleSavePreset = () => {
     if (!queue.length) return;
@@ -194,6 +203,10 @@ export default function AppQueueView({
       const folderLabel = smartStack ? "1 merged folder" : `${queue.length} subfolder${queue.length === 1 ? "" : "s"}`;
       onNotify?.(
         `Built AntiAddict ${folderLabel} · ${visiblePoints.length} TP_<n>.json points · sceneId auto-stamped`,
+      );
+    } else if (exporter === "slash") {
+      onNotify?.(
+        `Swapped Slash solstice.json (sgi-teleports) · ${visiblePoints.length} points merged · .solstice.bak saved`,
       );
     } else {
       onNotify?.(
@@ -239,14 +252,24 @@ export default function AppQueueView({
         </div>
 
         {queue.length > 0 && (
-          <button
-            type="button"
-            onClick={onClearQueue}
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 text-[12px] font-semibold text-sol-mist transition-colors hover:border-sol-crimson/60 hover:bg-sol-crimson/15 hover:text-sol-ink"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            Clear Queue
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onMarkAllDone}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[rgba(52,211,153,0.45)] bg-[rgba(16,185,129,0.16)] px-3 py-1.5 text-[12px] font-semibold text-[#6ee7b7] transition-colors hover:border-[#34d399] hover:bg-[rgba(16,185,129,0.28)]"
+            >
+              <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+              Mark All Done
+            </button>
+            <button
+              type="button"
+              onClick={onClearQueue}
+              className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.05] px-3 py-1.5 text-[12px] font-semibold text-sol-mist transition-colors hover:border-sol-crimson/60 hover:bg-sol-crimson/15 hover:text-sol-ink"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear Queue
+            </button>
+          </div>
         )}
       </div>
 
@@ -286,9 +309,16 @@ export default function AppQueueView({
                         )}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[13.5px] font-bold text-sol-ink">
-                          {entry?.name || id}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="truncate text-[13.5px] font-bold text-sol-ink">
+                            {entry?.name || id}
+                          </p>
+                          {doneCooldowns[`queue:${id}`] && (
+                            <span className="shrink-0 rounded-full border border-sol-live/40 bg-sol-live/15 px-1.5 py-[1px] font-mono text-[8.5px] font-bold text-[#6ee7b7]">
+                              Done ✓
+                            </span>
+                          )}
+                        </div>
                         <p className="truncate text-[11px] text-sol-mist">
                           {getCategoryLabel(entry)}
                           {entry?.totalPoints ? ` · ${entry.totalPoints} pts` : ""}
@@ -485,6 +515,33 @@ export default function AppQueueView({
             </div>
           )}
 
+          {/* Est. Runtime Delay & Primogems (Beta) */}
+          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-white/[0.07] bg-white/[0.03] px-2.5 py-1.5 font-mono text-[9.5px]">
+            <label className="flex items-center gap-1.5 text-sol-mist">
+              <Clock className="h-3 w-3 text-sol-gold" />
+              <span>Delay</span>
+              <input
+                type="number"
+                min="0.1"
+                max="20"
+                step="0.1"
+                value={delaySec}
+                onChange={(e) => setDelaySec(e.target.value)}
+                aria-label="Seconds per waypoint delay"
+                className="w-12 rounded border border-white/15 bg-black/50 px-1 py-0.5 text-center text-[10px] text-sol-ink focus:border-sol-gold focus:outline-none"
+              />
+              <span>s/pt</span>
+              <span className="ml-1 font-semibold text-sol-gold">~{estMinutes}m</span>
+            </label>
+
+            {estPrimogems > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-sol-crimson/35 bg-sol-crimson/15 px-2 py-0.5 text-[9px] font-bold text-sol-rose">
+                Est. ~{estPrimogems.toLocaleString("en-US")} Primos
+                <span className="rounded bg-black/35 px-1 text-[7.5px] uppercase text-sol-gold">Beta</span>
+              </span>
+            )}
+          </div>
+
           {/* Start from Point # Stepper */}
           <div className="mb-2.5 flex items-center gap-2 rounded-[10px] border border-white/[0.07] bg-white/[0.03] px-2.5 py-1.5">
             <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-sol-mist">
@@ -627,7 +684,11 @@ export default function AppQueueView({
               onClick={handleBuild}
               className="cta-grad flex-1 rounded-full px-4 py-2.5 text-[12px] font-bold text-white shadow-[0_6px_18px_rgba(239,68,84,0.35)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {exporter === "antiaddict" ? "Build AntiAddict Folders" : "Swap Unicore waypoints.json"}
+              {exporter === "antiaddict"
+                ? "Build AntiAddict Folders"
+                : exporter === "slash"
+                  ? "Swap Slash solstice.json"
+                  : "Swap Unicore waypoints.json"}
             </button>
           </div>
         </div>

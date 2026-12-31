@@ -1,4 +1,4 @@
-// Auto-generated Solstice v5.8.8 Live App catalog (read-only reference).
+// Auto-generated Solstice v5.9.0 Live App catalog.
 export const LIVE_CHARACTERS = [
   {
     "id": "anastasya",
@@ -1618,6 +1618,166 @@ export const LIVE_WEAPONS = [
 ];
 
 export const LIVE_ENEMIES = [
+  {
+    "id": "boss-aeonblight-drake",
+    "name": "Aeonblight Drake",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Automatons",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/aeonblight_drake.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Aeonblight Drake",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-anemo-hypostasis",
+    "name": "Anemo Hypostasis",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Elemental Lifeforms",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/anemo_hypostasis.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Anemo Hypostasis",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-cryo-regisvine",
+    "name": "Cryo Regisvine",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Mystical Beasts",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/cryo_regisvine.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Cryo Regisvine",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-maguu-kenki",
+    "name": "Maguu Kenki",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Automatons",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/maguu_kenki.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Maguu Kenki",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-jadeplume-terrorshroom",
+    "name": "Jadeplume Terrorshroom",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Mystical Beasts",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/jadeplume_terrorshroom.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Jadeplume Terrorshroom",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-perpetual-mechanical-array",
+    "name": "Perpetual Mechanical Array",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Automatons",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/perpetual_mechanical_array.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Perpetual Mechanical Array",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-hydro-tulpa",
+    "name": "Hydro Tulpa",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Elemental Lifeforms",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/hydro_tulpa.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Hydro Tulpa",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
+  {
+    "id": "boss-solitary-suanni",
+    "name": "Solitary Suanni",
+    "sub": "World Boss · 1 WP",
+    "group": "Boss",
+    "faction": "Mystical Beasts",
+    "regionTag": "Teyvat Arena",
+    "rarity": 5,
+    "kind": "enemies",
+    "cooldownType": "boss",
+    "icon": "/assets/monsters/solitary_suanni.png",
+    "totalPoints": 1,
+    "routeStack": [
+      {
+        "name": "Solitary Suanni",
+        "source": "Verified 1-WP Boss",
+        "range": "1 pt"
+      }
+    ]
+  },
   {
     "id": "enemy-mutated-chimera",
     "name": "Mutated Chimera",

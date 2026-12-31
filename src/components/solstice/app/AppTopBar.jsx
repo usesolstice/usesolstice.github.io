@@ -7,14 +7,19 @@ const ZONE_LABEL = { asia: "Asia", eu: "EU", na: "NA" };
 
 export default function AppTopBar({ clocks, zone, onCycleZone, onSearch, onSchedule, onQueue, queueCount, queueActive = false }) {
   return (
-    <div className="flex items-center gap-2 border-b border-white/[0.07] bg-[rgba(20,16,26,0.82)] px-2.5 py-2 sm:px-3">
-      <Image
-        src={BRAND.logo}
-        alt="Solstice"
-        title="Solstice v5.8.8"
-        className="h-5 w-[86px] shrink-0"
-        fittingType="fit"
-      />
+    <div className="flex items-center gap-2 border-b border-white/[0.07] bg-[rgba(19,13,21,0.88)] px-2.5 py-2 sm:px-3">
+      <div className="flex shrink-0 items-center gap-1.5">
+        <Image
+          src={BRAND.logo}
+          alt="Solstice"
+          title="Solstice v5.9.0"
+          className="h-5 w-[86px] shrink-0"
+          fittingType="fit"
+        />
+        <span className="hidden rounded-full border border-sol-crimson/35 bg-sol-crimson/15 px-1.5 py-[1px] font-mono text-[8px] font-semibold text-sol-rose sm:inline-block">
+          v5.9.0
+        </span>
+      </div>
       <a
         href={LINKS.discord}
         target="_blank"

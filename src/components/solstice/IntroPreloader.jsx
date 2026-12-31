@@ -57,7 +57,7 @@ export default function IntroPreloader() {
   return (
     <div
       aria-label="Solstice is starting"
-      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#0b0910] transition-all duration-500 ease-out ${
+      className={`fixed inset-0 z-[90] flex items-center justify-center overflow-hidden bg-[#09060a] transition-all duration-500 ease-out ${
         phase === "leaving" ? "pointer-events-none scale-[1.03] opacity-0" : "opacity-100"
       }`}
     >
@@ -66,7 +66,7 @@ export default function IntroPreloader() {
         className="absolute inset-0"
         style={{
           backgroundImage:
-            "radial-gradient(700px 520px at 50% 46%, rgba(168,28,58,0.26), transparent 70%), radial-gradient(520px 380px at 62% 58%, rgba(245,158,11,0.12), transparent 70%)",
+            "radial-gradient(700px 520px at 50% 46%, rgba(225,29,72,0.30), transparent 70%), radial-gradient(520px 380px at 62% 58%, rgba(251,113,133,0.14), transparent 70%)",
         }}
       />
 
@@ -84,10 +84,10 @@ export default function IntroPreloader() {
         className="absolute inset-x-0 bottom-0 flex justify-between px-6 pb-6 font-mono text-[10px] uppercase tracking-[0.24em] text-sol-mist/55"
       >
         <span className="intro-tick" style={{ animationDelay: "0.7s" }}>
-          611 routes
+          705 routes
         </span>
         <span className="intro-tick" style={{ animationDelay: "1s" }}>
-          Z 006
+          v5.9.0
         </span>
       </div>
 
