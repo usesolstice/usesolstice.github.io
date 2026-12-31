@@ -2,7 +2,7 @@ const BASE = (import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 const asset = (rel) => `${BASE}${rel.replace(/^\/+/, "")}`;
 
 export const LINKS = {
-  discord: "https://discord.com/invite/zbTtxY4sZ",
+  discord: "https://discord.gg/FA4Zg5VGX8",
   site: "https://usesolstice.github.io",
   handle: "cs_idealtick_hater",
   stripe: "https://buy.stripe.com/28E9AU8Yo5pR2Gce6pfMA07",
